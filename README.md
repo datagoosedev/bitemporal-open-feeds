@@ -1,8 +1,24 @@
 # bitemporal-open-feeds
 
-Open-source declarative YAML specifications and point-in-time Parquet ingestion drivers powering public regulatory, financial, macro, healthcare, and energy datasets on **[bitemporal.dev](https://bitemporal.dev)**.
+Open-source declarative YAML specifications, point-in-time Parquet ingestion drivers, and the [`bitemporal-dev`](https://pypi.org/project/bitemporal-dev/) Python client powering public regulatory, financial, macro, healthcare, and energy datasets on **[bitemporal.dev](https://bitemporal.dev)**.
 
 Every feed enforces a strict 20-column bitemporal Parquet envelope (`event_period_end_utc`, `known_time_utc`, `initial_known_time_utc`, `revision_seq`, `record_op`, `payload_sha256`) so quantitative backtests and ML pipelines stay free of look-ahead bias and silent upstream overwrites.
+
+## Python Quickstart (`pip install bitemporal-dev`)
+
+```bash
+pip install bitemporal-dev
+```
+
+```python
+import bitemporal
+
+# Load a free public sample directly into Arrow, Polars, Pandas, or DuckDB
+tbl = bitemporal.load("us_cftc_cot_tff_pit_v1", as_of="2026-01-01", backend="arrow")
+
+# Search all 111+ live datasets
+feeds = bitemporal.list_datasets(query="treasury")
+```
 
 ## Hosted Parquet & DuckDB Guides
 
@@ -10,6 +26,7 @@ Query live sample and full point-in-time Parquet files directly over HTTPS witho
 
 - **Catalog & Schemas:** https://bitemporal.dev/datasets
 - **DuckDB & Python Guides:** https://bitemporal.dev/guides
+- **PyPI Client:** https://pypi.org/project/bitemporal-dev/
 - **Live Revision Feed:** https://bitemporal.dev/revisions
 
 ```sql
@@ -22,7 +39,7 @@ ORDER BY effective_date DESC
 LIMIT 20;
 ```
 
-## Run Locally
+## Run Feeds Locally
 
 ```bash
 uv sync --extra dev
@@ -31,7 +48,7 @@ uv run python scripts/ingest_open_feeds.py --list
 uv run python scripts/ingest_open_feeds.py --dataset us_nyfed_reference_rates_pit_v1 --out ./out
 ```
 
-## Open-Source Feed Registry (77 feeds)
+## Open-Source Feed Registry (81 feeds)
 
 | Dataset ID | Title | Vertical | Cadence |
 | --- | --- | --- | --- |
@@ -55,12 +72,14 @@ uv run python scripts/ingest_open_feeds.py --dataset us_nyfed_reference_rates_pi
 | [`fr_amf_short_positions_pit_v1`](https://bitemporal.dev/datasets/fr_amf_short_positions_pit_v1) | France AMF Public Net Short Positions | Capital Markets | daily |
 | [`global_noaa_geomagnetic_kp_pit_v1`](https://bitemporal.dev/datasets/global_noaa_geomagnetic_kp_pit_v1) | NOAA SWPC Planetary Geomagnetic Storm Index (Kp & A-Index) | Energy & Utilities | daily |
 | [`global_usgs_earthquakes_pit_v1`](https://bitemporal.dev/datasets/global_usgs_earthquakes_pit_v1) | USGS Global M4.5+ Seismic & Catastrophe Events (30-Day Rolling) | Energy & Utilities | daily |
+| [`global_worldbank_gdp_pit_v1`](https://bitemporal.dev/datasets/global_worldbank_gdp_pit_v1) | Global World Bank GDP (Current USD, 200+ Countries, 2005 to Present) | Macro & Sovereign Finance | weekly |
 | [`it_aifa_drug_shortages_pit_v1`](https://bitemporal.dev/datasets/it_aifa_drug_shortages_pit_v1) | Italy AIFA Temporarily Deficient Medicines Register (Farmaci Carenti) | Healthcare & Pharma | daily |
 | [`nasdaq_listing_deficiencies_pit_v1`](https://bitemporal.dev/datasets/nasdaq_listing_deficiencies_pit_v1) | NASDAQ Listed Deficiency & Financial Status Alerts (D/E/Q/G/H/J/K) | Capital Markets & Short Interest | daily |
 | [`no_finanstilsynet_ssr_pit_v1`](https://bitemporal.dev/datasets/no_finanstilsynet_ssr_pit_v1) | Norway Finanstilsynet Short Sale Register (SSR) | Capital Markets | daily |
 | [`nyfed_soma_seclending_specials_pit_v1`](https://bitemporal.dev/datasets/nyfed_soma_seclending_specials_pit_v1) | NY Fed SOMA Treasury Securities Lending Specials & Operations | Macro & Sovereign Finance | daily |
 | [`nyse_noncompliant_issuers_pit_v1`](https://bitemporal.dev/datasets/nyse_noncompliant_issuers_pit_v1) | NYSE Noncompliant & Delinquent Listed Issuers Register | Capital Markets & Short Interest | daily |
 | [`occ_options_position_limits_pit_v1`](https://bitemporal.dev/datasets/occ_options_position_limits_pit_v1) | OCC Equity Options Position Limits & Tiers Register | Capital Markets & Short Interest | daily |
+| [`tech_pypi_ai_sdk_downloads_pit_v1`](https://bitemporal.dev/datasets/tech_pypi_ai_sdk_downloads_pit_v1) | AI & Data Python SDK Daily PyPI Downloads (OpenAI, Anthropic, LangChain, Transformers, DuckDB, Polars) | AI & Cloud Compute | daily |
 | [`tx_tabc_credit_delinquent_pit_v1`](https://bitemporal.dev/datasets/tx_tabc_credit_delinquent_pit_v1) | Texas TABC Alcohol Credit Law Delinquent Retailers | Alcohol & Regulatory | daily |
 | [`uk_fca_short_positions_pit_v1`](https://bitemporal.dev/datasets/uk_fca_short_positions_pit_v1) | UK FCA Aggregated Net Short Positions | Capital Markets | daily |
 | [`uk_fcdo_sanctions_entities_pit_v1`](https://bitemporal.dev/datasets/uk_fcdo_sanctions_entities_pit_v1) | UK FCDO Sanctions List (Entities & Ships) | Sanctions & Export Controls | daily |
@@ -86,6 +105,8 @@ uv run python scripts/ingest_open_feeds.py --dataset us_nyfed_reference_rates_pi
 | [`us_fhfa_hpi_pit_v1`](https://bitemporal.dev/datasets/us_fhfa_hpi_pit_v1) | US FHFA House Price Index (National, State & Metro, 1975 to Present) | Macro & Sovereign Finance | monthly |
 | [`us_finra_ats_darkpool_pit_v1`](https://bitemporal.dev/datasets/us_finra_ats_darkpool_pit_v1) | US FINRA ATS & Off-Exchange Dark Pool Weekly Summary | Capital Markets & Short Interest | weekly |
 | [`us_finra_regsho_short_volume_pit_v1`](https://bitemporal.dev/datasets/us_finra_regsho_short_volume_pit_v1) | US FINRA Daily Reg SHO Short Sale Volume (Off-Exchange TRFs) | Capital Markets & Short Interest | daily |
+| [`us_fred_high_yield_oas_pit_v1`](https://bitemporal.dev/datasets/us_fred_high_yield_oas_pit_v1) | US High-Yield Credit Spreads (ICE BofA HY Option-Adjusted Spread via FRED) | Macro & Sovereign Finance | daily |
+| [`us_fred_retail_sales_pit_v1`](https://bitemporal.dev/datasets/us_fred_retail_sales_pit_v1) | US Monthly Retail & Food Services Sales (Census MARTS via FRED, 1992 to Present) | Macro & Sovereign Finance | daily |
 | [`us_freddie_mac_pmms_pit_v1`](https://bitemporal.dev/datasets/us_freddie_mac_pmms_pit_v1) | US Freddie Mac Weekly Mortgage Rates (PMMS 30Y & 15Y, 1971 to Present) | Macro & Sovereign Finance | weekly |
 | [`us_ita_csl_entities_pit_v1`](https://bitemporal.dev/datasets/us_ita_csl_entities_pit_v1) | US ITA Consolidated Screening List (Entities, Vessels & Aircraft) | Sanctions & Export Controls | daily |
 | [`us_kalshi_markets_pit_v1`](https://bitemporal.dev/datasets/us_kalshi_markets_pit_v1) | Kalshi CFTC-Regulated Prediction Market Odds & Open Interest | Capital Markets & Short Interest | hourly |
@@ -115,4 +136,4 @@ uv run python scripts/ingest_open_feeds.py --dataset us_nyfed_reference_rates_pi
 
 ## License
 
-Code and YAML specs are MIT-licensed. Upstream government/regulatory data retains its original public-domain or open-data license as documented in each YAML spec.
+MIT
