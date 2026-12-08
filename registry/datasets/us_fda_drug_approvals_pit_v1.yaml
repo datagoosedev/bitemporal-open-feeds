@@ -1,0 +1,67 @@
+dataset_id: us_fda_drug_approvals_pit_v1
+version: "1.0.0"
+title: "US FDA Drugs@FDA Drug Approvals & Regulatory Submissions"
+short_label: "FDA Drugs@FDA Approvals"
+description: "Complete U.S. FDA Drugs@FDA regulatory submission and approval archive covering NDA, BLA, and ANDA applications, sponsor names, submission types, approval statuses, review priorities, and status dates."
+vertical: "Healthcare & Pharma"
+region: "US"
+cadence: "weekly"
+d1_sync: false
+cron_enabled: true
+license_spdx_or_name: "CC0-1.0 (Public Domain / openFDA)"
+source_url: "https://download.open.fda.gov/drug/drugsfda/drug-drugsfda-0001-of-0001.json.zip"
+overwrite_mechanic: "openFDA regenerates the Drugs@FDA bulk JSON archive weekly in place as new NDA/BLA/ANDA approvals and labeling supplements post; append-only snapshots preserve every submission state transition."
+entity_join_keys:
+  - application_number
+  - sponsor_name
+
+driver: "zip_member_json"
+zip_member_pattern: "\\.json$"
+records_path: "results"
+explode_path: "submissions"
+known_time_json_path: "meta.last_updated"
+change_gated: true
+use_http_last_modified: true
+event_time_sources:
+  - submission_status_date
+entity_name_source: "sponsor_name"
+entity_id_prefix: "US_FDA_DRUGSFDA"
+
+natural_key_columns:
+  - application_number
+  - submission_type
+  - submission_number
+snapshot_mode: "append_only"
+min_row_count: 50000
+
+columns:
+  - name: application_number
+    arrow_type: string
+    nullable: false
+    source: "application_number"
+  - name: sponsor_name
+    arrow_type: string
+    source: "sponsor_name"
+  - name: submission_type
+    arrow_type: string
+    nullable: false
+    source: "submission_type"
+  - name: submission_number
+    arrow_type: string
+    nullable: false
+    source: "submission_number"
+  - name: submission_status
+    arrow_type: string
+    source: "submission_status"
+  - name: submission_status_date
+    arrow_type: date32
+    source: "submission_status_date"
+  - name: submission_class_code
+    arrow_type: string
+    source: "submission_class_code"
+  - name: submission_class_code_description
+    arrow_type: string
+    source: "submission_class_code_description"
+  - name: review_priority
+    arrow_type: string
+    source: "review_priority"

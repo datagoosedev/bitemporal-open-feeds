@@ -1,0 +1,66 @@
+dataset_id: us_sec_xbrl_fundamentals_pit_v1
+version: "1.0.0"
+title: "US SEC XBRL Financial Statement Core Fundamentals (DERA Quarterly)"
+short_label: "SEC XBRL Core Fundamentals"
+description: "Point-in-time consolidated U.S. GAAP financial statement facts from SEC DERA quarterly Financial Statement Data Sets covering Revenues, Net Income, Operating Income, Assets, Liabilities, Stockholders Equity, Cash, Diluted EPS, Shares Outstanding, and Operating Cash Flow."
+vertical: "SEC Filings"
+region: "US"
+cadence: "weekly"
+d1_sync: false
+cron_enabled: true
+license_spdx_or_name: "Public Domain (17 USC 105)"
+source_url: "https://www.sec.gov/files/dera/data/financial-statement-data-sets/2026q3.zip"
+overwrite_mechanic: "Companies restate prior fiscal periods in subsequent XBRL filings; keeping every accession number (adsh) alongside reporting period end date (ddate) and observation timestamp enables bias-free fundamental backtests."
+entity_join_keys:
+  - adsh
+  - tag
+
+driver: "zip_member_csv"
+zip_member_pattern: "^num\\.txt$"
+delimiter: "\t"
+http_headers:
+  User-Agent: "BitemporalCatalog research@bitemporal.dev"
+change_gated: true
+use_http_last_modified: true
+event_time_sources:
+  - ddate
+entity_name_source: "adsh"
+entity_id_prefix: "US_SEC_XBRL"
+row_filter_expr: "not segments and not coreg and tag in ('Revenues', 'RevenueFromContractWithCustomerExcludingAssessedTax', 'NetIncomeLoss', 'OperatingIncomeLoss', 'Assets', 'Liabilities', 'StockholdersEquity', 'CashAndCashEquivalentsAtCarryingValue', 'EarningsPerShareDiluted', 'CommonStockSharesOutstanding', 'NetCashProvidedByUsedInOperatingActivities')"
+
+natural_key_columns:
+  - adsh
+  - tag
+  - ddate
+  - qtrs
+  - uom
+snapshot_mode: "append_only"
+min_row_count: 10000
+
+columns:
+  - name: adsh
+    arrow_type: string
+    nullable: false
+    source: "adsh"
+  - name: tag
+    arrow_type: string
+    nullable: false
+    source: "tag"
+  - name: taxonomy_version
+    arrow_type: string
+    source: "version"
+  - name: ddate
+    arrow_type: date32
+    nullable: false
+    source: "ddate"
+  - name: qtrs
+    arrow_type: int32
+    nullable: false
+    source: "qtrs"
+  - name: uom
+    arrow_type: string
+    nullable: false
+    source: "uom"
+  - name: value
+    arrow_type: float64
+    source: "value"

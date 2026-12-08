@@ -31,7 +31,7 @@ uv run python scripts/ingest_open_feeds.py --list
 uv run python scripts/ingest_open_feeds.py --dataset us_nyfed_reference_rates_pit_v1 --out ./out
 ```
 
-## Open-Source Feed Registry (53 feeds)
+## Open-Source Feed Registry (58 feeds)
 
 | Dataset ID | Title | Vertical | Cadence |
 | --- | --- | --- | --- |
@@ -46,6 +46,7 @@ uv run python scripts/ingest_open_feeds.py --dataset us_nyfed_reference_rates_pi
 | [`de_bfarm_drug_shortages_pit_v1`](https://bitemporal.dev/datasets/de_bfarm_drug_shortages_pit_v1) | Germany BfArM PharmNet Medicine Supply Shortages Register | Healthcare & Pharma | daily |
 | [`es_aemps_drug_shortages_pit_v1`](https://bitemporal.dev/datasets/es_aemps_drug_shortages_pit_v1) | Spain AEMPS CIMA Medicine Supply Problems (Problemas de Suministro) | Healthcare & Pharma | daily |
 | [`eu_dgcomp_cases_pit_v1`](https://bitemporal.dev/datasets/eu_dgcomp_cases_pit_v1) | EC DG COMP Mergers, Foreign Subsidies & DMA Cases | Competition & M&A | daily |
+| [`eu_ecb_fx_rates_pit_v1`](https://bitemporal.dev/datasets/eu_ecb_fx_rates_pit_v1) | ECB Historical Euro Foreign Exchange Reference Rates (1999 to Present) | Macro & Sovereign Finance | daily |
 | [`eu_ema_shortages_referrals_pit_v1`](https://bitemporal.dev/datasets/eu_ema_shortages_referrals_pit_v1) | EMA Drug Shortages, Referrals & Post-Authorisation | Healthcare & Pharma | daily |
 | [`fr_amf_short_positions_pit_v1`](https://bitemporal.dev/datasets/fr_amf_short_positions_pit_v1) | France AMF Public Net Short Positions | Capital Markets | daily |
 | [`it_aifa_drug_shortages_pit_v1`](https://bitemporal.dev/datasets/it_aifa_drug_shortages_pit_v1) | Italy AIFA Temporarily Deficient Medicines Register (Farmaci Carenti) | Healthcare & Pharma | daily |
@@ -60,6 +61,7 @@ uv run python scripts/ingest_open_feeds.py --dataset us_nyfed_reference_rates_pi
 | [`uk_hmrc_tariff_quotas_pit_v1`](https://bitemporal.dev/datasets/uk_hmrc_tariff_quotas_pit_v1) | UK HMRC Trade Tariff Quotas & Balance Definitions | Trade & Customs | daily |
 | [`uk_neso_embedded_capacity_pit_v1`](https://bitemporal.dev/datasets/uk_neso_embedded_capacity_pit_v1) | UK NESO Embedded Capacity Register | Energy & Utilities | monthly |
 | [`uk_neso_tec_register_pit_v1`](https://bitemporal.dev/datasets/uk_neso_tec_register_pit_v1) | UK NESO Transmission Entry Capacity (TEC) Register | Energy & Utilities | daily |
+| [`us_bls_macro_releases_pit_v1`](https://bitemporal.dev/datasets/us_bls_macro_releases_pit_v1) | US BLS Macroeconomic Releases (CPI, Core CPI, Nonfarm Payrolls, Unemployment & PPI) | Macro & Sovereign Finance | daily |
 | [`us_cftc_cot_disaggregated_pit_v1`](https://bitemporal.dev/datasets/us_cftc_cot_disaggregated_pit_v1) | US CFTC Disaggregated Commitments of Traders (COT) Futures Positioning | Capital Markets & Short Interest | weekly |
 | [`us_cftc_cot_tff_pit_v1`](https://bitemporal.dev/datasets/us_cftc_cot_tff_pit_v1) | US CFTC Traders in Financial Futures (TFF) COT Positioning | Capital Markets & Short Interest | weekly |
 | [`us_cisa_kev_exploited_vulns_pit_v1`](https://bitemporal.dev/datasets/us_cisa_kev_exploited_vulns_pit_v1) | US CISA Known Exploited Vulnerabilities Catalog | Cybersecurity & Threats | daily |
@@ -67,10 +69,12 @@ uv run python scripts/ingest_open_feeds.py --dataset us_nyfed_reference_rates_pi
 | [`us_dol_msha_mines_pit_v1`](https://bitemporal.dev/datasets/us_dol_msha_mines_pit_v1) | US DOL MSHA Active & Historical Mines Registry | Mining & Industrials | weekly |
 | [`us_equity_trading_halts_pit_v1`](https://bitemporal.dev/datasets/us_equity_trading_halts_pit_v1) | US Equity Intraday Trading Halts & Resumptions (NASDAQ Trader RSS) | Capital Markets & Short Interest | hourly |
 | [`us_fda_device_recalls_pit_v1`](https://bitemporal.dev/datasets/us_fda_device_recalls_pit_v1) | US FDA Medical Device Enforcement Reports & Recalls (2025+) | Healthcare & Pharma | weekly |
+| [`us_fda_drug_approvals_pit_v1`](https://bitemporal.dev/datasets/us_fda_drug_approvals_pit_v1) | US FDA Drugs@FDA Drug Approvals & Regulatory Submissions | Healthcare & Pharma | weekly |
 | [`us_fda_drug_recalls_pit_v1`](https://bitemporal.dev/datasets/us_fda_drug_recalls_pit_v1) | US FDA Drug Enforcement Reports & Recalls (2025+) | Healthcare & Pharma | weekly |
 | [`us_fda_drug_shortages_pit_v1`](https://bitemporal.dev/datasets/us_fda_drug_shortages_pit_v1) | US openFDA Package-NDC Shortages & Therapeutic Classes | Healthcare & Pharma | daily |
 | [`us_fda_food_recalls_pit_v1`](https://bitemporal.dev/datasets/us_fda_food_recalls_pit_v1) | US FDA Food Enforcement Reports & Recalls (Full History) | Healthcare & Pharma | weekly |
 | [`us_fda_rems_programs_pit_v1`](https://bitemporal.dev/datasets/us_fda_rems_programs_pit_v1) | US FDA Risk Evaluation & Mitigation Strategies (REMS) Products | Healthcare & Pharma | daily |
+| [`us_fdic_failed_banks_pit_v1`](https://bitemporal.dev/datasets/us_fdic_failed_banks_pit_v1) | US FDIC Bank Failures & Assistance Transactions (1934 to Present) | Macro & Sovereign Finance | daily |
 | [`us_ita_csl_entities_pit_v1`](https://bitemporal.dev/datasets/us_ita_csl_entities_pit_v1) | US ITA Consolidated Screening List (Entities, Vessels & Aircraft) | Sanctions & Export Controls | daily |
 | [`us_miso_gi_queue_pit_v1`](https://bitemporal.dev/datasets/us_miso_gi_queue_pit_v1) | US MISO Generator Interconnection Queue | Energy & Utilities | daily |
 | [`us_nhtsa_odi_investigations_pit_v1`](https://bitemporal.dev/datasets/us_nhtsa_odi_investigations_pit_v1) | US NHTSA ODI Auto Defect Investigations (FLAT_INV) | Automotive & Mobility | daily |
@@ -84,6 +88,7 @@ uv run python scripts/ingest_open_feeds.py --dataset us_nyfed_reference_rates_pi
 | [`us_sec_forms1_ipo_pit_v1`](https://bitemporal.dev/datasets/us_sec_forms1_ipo_pit_v1) | US SEC Form S-1 & S-1/A IPO Registration Filings | SEC Filings | hourly |
 | [`us_sec_sc13d_activist_pit_v1`](https://bitemporal.dev/datasets/us_sec_sc13d_activist_pit_v1) | US SEC Schedule 13D & 13D/A Activist Beneficial Ownership Filings | SEC Filings | hourly |
 | [`us_sec_sc13g_ownership_pit_v1`](https://bitemporal.dev/datasets/us_sec_sc13g_ownership_pit_v1) | US SEC Schedule 13G & 13G/A Passive Beneficial Ownership Filings | SEC Filings | hourly |
+| [`us_sec_xbrl_fundamentals_pit_v1`](https://bitemporal.dev/datasets/us_sec_xbrl_fundamentals_pit_v1) | US SEC XBRL Financial Statement Core Fundamentals (DERA Quarterly) | SEC Filings | weekly |
 | [`us_treasury_auctions_pit_v1`](https://bitemporal.dev/datasets/us_treasury_auctions_pit_v1) | US Treasury Securities Auction Results & Bid-to-Cover | Macro & Sovereign Finance | daily |
 | [`us_treasury_dts_cash_pit_v1`](https://bitemporal.dev/datasets/us_treasury_dts_cash_pit_v1) | US Daily Treasury Statement (TGA Operating Cash Balance) | Macro & Sovereign Finance | daily |
 | [`us_treasury_yield_curve_pit_v1`](https://bitemporal.dev/datasets/us_treasury_yield_curve_pit_v1) | US Treasury Daily Par Yield Curve Rates (1M to 30Y) | Macro & Sovereign Finance | daily |

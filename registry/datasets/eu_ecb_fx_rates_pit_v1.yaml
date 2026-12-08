@@ -1,0 +1,94 @@
+dataset_id: eu_ecb_fx_rates_pit_v1
+version: "1.0.0"
+title: "ECB Historical Euro Foreign Exchange Reference Rates (1999 to Present)"
+short_label: "ECB Historical FX Rates"
+description: "Daily European Central Bank (ECB) official Euro foreign exchange reference rates from January 1999 onward across 20 major global currencies (USD, JPY, GBP, CHF, CAD, AUD, CNY, HKD, INR, KRW, MXN, NOK, SEK, SGD, BRL, TRY, ZAR, PLN, DKK, CZK)."
+vertical: "Macro & Sovereign Finance"
+region: "EU"
+cadence: "daily"
+d1_sync: true
+cron_enabled: true
+license_spdx_or_name: "ECB Open Data (Public Reuse Permitted)"
+source_url: "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.zip"
+overwrite_mechanic: "ECB republishes the historical eurofxref-hist.zip archive daily at 16:00 CET; append-only snapshots preserve every observed fixing."
+entity_join_keys:
+  - rate_date
+
+driver: "zip_member_csv"
+zip_member_pattern: "eurofxref-hist\\.csv$"
+change_gated: true
+use_http_last_modified: true
+event_time_sources:
+  - Date
+entity_id_prefix: "EU_ECB_FX"
+
+natural_key_columns:
+  - rate_date
+snapshot_mode: "append_only"
+min_row_count: 5000
+
+columns:
+  - name: rate_date
+    arrow_type: date32
+    nullable: false
+    source: "Date"
+  - name: usd
+    arrow_type: float64
+    source: "USD"
+  - name: jpy
+    arrow_type: float64
+    source: "JPY"
+  - name: gbp
+    arrow_type: float64
+    source: "GBP"
+  - name: chf
+    arrow_type: float64
+    source: "CHF"
+  - name: cad
+    arrow_type: float64
+    source: "CAD"
+  - name: aud
+    arrow_type: float64
+    source: "AUD"
+  - name: cny
+    arrow_type: float64
+    source: "CNY"
+  - name: hkd
+    arrow_type: float64
+    source: "HKD"
+  - name: inr
+    arrow_type: float64
+    source: "INR"
+  - name: krw
+    arrow_type: float64
+    source: "KRW"
+  - name: mxn
+    arrow_type: float64
+    source: "MXN"
+  - name: nok
+    arrow_type: float64
+    source: "NOK"
+  - name: sek
+    arrow_type: float64
+    source: "SEK"
+  - name: sgd
+    arrow_type: float64
+    source: "SGD"
+  - name: brl
+    arrow_type: float64
+    source: "BRL"
+  - name: try_rate
+    arrow_type: float64
+    source: "TRY"
+  - name: zar
+    arrow_type: float64
+    source: "ZAR"
+  - name: pln
+    arrow_type: float64
+    source: "PLN"
+  - name: dkk
+    arrow_type: float64
+    source: "DKK"
+  - name: czk
+    arrow_type: float64
+    source: "CZK"

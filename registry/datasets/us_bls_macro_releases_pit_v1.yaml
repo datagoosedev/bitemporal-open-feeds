@@ -1,0 +1,71 @@
+dataset_id: us_bls_macro_releases_pit_v1
+version: "1.0.0"
+title: "US BLS Macroeconomic Releases (CPI, Core CPI, Nonfarm Payrolls, Unemployment & PPI)"
+short_label: "US BLS Macro (CPI, NFP, UNRATE)"
+description: "Point-in-time U.S. Bureau of Labor Statistics (BLS) monthly macroeconomic indicator series covering Headline CPI (CUSR0000SA0), Core CPI (CUSR0000SA0L1E), Nonfarm Payrolls (CES0000000001), Unemployment Rate (LNS14000000), PPI Final Demand (WPSFD4), and Average Hourly Earnings (CES0500000003) from 2017 onward."
+vertical: "Macro & Sovereign Finance"
+region: "US"
+cadence: "daily"
+d1_sync: true
+cron_enabled: true
+license_spdx_or_name: "Public Domain (17 USC 105)"
+source_url: "https://api.bls.gov/publicAPI/v2/timeseries/data/"
+overwrite_mechanic: "BLS revises Nonfarm Payrolls, CPI seasonal factors, and PPI prints in subsequent monthly releases and annual benchmark revisions; append-only snapshots preserve every published vintage."
+entity_join_keys:
+  - series_id
+  - year
+  - period
+
+driver: "http_json_records"
+http_method: "POST"
+records_path: "Results.series"
+explode_path: "data"
+http_headers:
+  Content-Type: "application/json"
+  User-Agent: "BitemporalCatalog research@bitemporal.dev"
+http_json_body:
+  seriesid:
+    - "CUSR0000SA0"
+    - "CUSR0000SA0L1E"
+    - "CES0000000001"
+    - "LNS14000000"
+    - "WPSFD4"
+    - "CES0500000003"
+  startyear: "2017"
+  endyear: "2026"
+change_gated: false
+use_http_last_modified: false
+event_time_sources:
+  - year
+entity_name_source: "seriesID"
+entity_id_prefix: "US_BLS_MACRO"
+
+natural_key_columns:
+  - series_id
+  - year
+  - period
+snapshot_mode: "append_only"
+min_row_count: 500
+
+columns:
+  - name: series_id
+    arrow_type: string
+    nullable: false
+    source: "seriesID"
+  - name: year
+    arrow_type: int32
+    nullable: false
+    source: "year"
+  - name: period
+    arrow_type: string
+    nullable: false
+    source: "period"
+  - name: period_name
+    arrow_type: string
+    source: "periodName"
+  - name: value
+    arrow_type: float64
+    source: "value"
+  - name: latest
+    arrow_type: string
+    source: "latest"

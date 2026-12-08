@@ -1,0 +1,75 @@
+dataset_id: us_fdic_failed_banks_pit_v1
+version: "1.0.0"
+title: "US FDIC Bank Failures & Assistance Transactions (1934 to Present)"
+short_label: "US FDIC Failed Banks"
+description: "Complete U.S. Federal Deposit Insurance Corporation (FDIC) bank failures and resolution register from 1934 onward including FDIC certificate numbers, institution names, failure dates, total assets, total deposits, estimated DIF loss costs, resolution types, and acquiring institutions."
+vertical: "Macro & Sovereign Finance"
+region: "US"
+cadence: "daily"
+d1_sync: true
+cron_enabled: true
+license_spdx_or_name: "Public Domain (17 USC 105)"
+source_url: "https://api.fdic.gov/banks/failures?limit=10000&sort_by=FAILDATE&sort_order=DESC"
+overwrite_mechanic: "FDIC updates estimated Deposit Insurance Fund (DIF) loss costs and resolution status in place as receiverships liquidate failed bank assets; append-only snapshots preserve every revised estimate."
+entity_join_keys:
+  - failure_id
+  - cert
+
+driver: "http_json_records"
+records_path: "data"
+http_headers:
+  Accept: "application/json"
+change_gated: true
+use_http_last_modified: true
+event_time_sources:
+  - data.FAILDATE
+  - data.RESDATE
+entity_name_source: "data.NAME"
+entity_id_prefix: "US_FDIC_FAIL"
+
+natural_key_columns:
+  - failure_id
+snapshot_mode: "append_only"
+min_row_count: 3500
+
+columns:
+  - name: failure_id
+    arrow_type: string
+    nullable: false
+    source: "data.ID"
+  - name: cert
+    arrow_type: string
+    source: "data.CERT"
+  - name: bank_name
+    arrow_type: string
+    source: "data.NAME"
+  - name: city_state
+    arrow_type: string
+    source: "data.CITYST"
+  - name: state
+    arrow_type: string
+    source: "data.PSTALP"
+  - name: fail_date
+    arrow_type: date32
+    source: "data.FAILDATE"
+  - name: resolution_date
+    arrow_type: date32
+    source: "data.RESDATE"
+  - name: charter_class
+    arrow_type: string
+    source: "data.CHCLASS"
+  - name: resolution_type
+    arrow_type: string
+    source: "data.RESTYPE"
+  - name: total_assets_k
+    arrow_type: float64
+    source: "data.QBFASSET"
+  - name: total_deposits_k
+    arrow_type: float64
+    source: "data.QBFDEP"
+  - name: estimated_loss_k
+    arrow_type: float64
+    source: "data.COST"
+  - name: acquiring_institution
+    arrow_type: string
+    source: "data.BIDNAME"
