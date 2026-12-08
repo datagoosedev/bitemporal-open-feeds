@@ -1,0 +1,86 @@
+dataset_id: nyfed_soma_seclending_specials_pit_v1
+version: "1.0.0"
+title: "NY Fed SOMA Treasury Securities Lending Specials & Operations"
+short_label: "NY Fed SOMA SecLending"
+description: "Daily Federal Reserve Bank of New York SOMA securities lending operation details per CUSIP tracking par submitted, par accepted, weighted-average fee rates (Treasury specialness proxy), SOMA holdings, and actual available supply."
+vertical: "Macro & Sovereign Finance"
+region: "US"
+cadence: "daily"
+d1_sync: true
+cron_enabled: true
+license_spdx_or_name: "LicenseRef-NYFed-Terms"
+source_url: "https://markets.newyorkfed.org/api/seclending/all/results/details/last/5.json"
+overwrite_mechanic: "NY Fed last/5.json returns the trailing five securities lending operations so pre-noon ET runs and weekends never see empty latest.json operations[]."
+entity_join_keys:
+  - cusip
+  - operation_id
+
+driver: "http_json_records"
+records_path: "seclending.operations"
+explode_path: "details"
+event_time_sources:
+  - operationDate
+  - settlementDate
+entity_id_prefix: "NYFED_SOMA"
+
+natural_key_columns:
+  - operation_id
+  - cusip
+snapshot_mode: "append_only"
+min_row_count: 1
+
+columns:
+  - name: operation_id
+    arrow_type: string
+    nullable: false
+    source: "operationId"
+  - name: cusip
+    arrow_type: string
+    nullable: false
+    source: "cusip"
+  - name: security_description
+    arrow_type: string
+    source: "securityDescription"
+  - name: auction_status
+    arrow_type: string
+    source: "auctionStatus"
+  - name: operation_type
+    arrow_type: string
+    source: "operationType"
+  - name: operation_date
+    arrow_type: date32
+    source: "operationDate"
+  - name: settlement_date
+    arrow_type: date32
+    source: "settlementDate"
+  - name: maturity_date
+    arrow_type: date32
+    source: "maturityDate"
+  - name: last_updated
+    arrow_type: string
+    source: "lastUpdated"
+  - name: par_amt_submitted
+    arrow_type: int64
+    source: "parAmtSubmitted"
+  - name: par_amt_accepted
+    arrow_type: int64
+    source: "parAmtAccepted"
+  - name: weighted_average_rate
+    arrow_type: float64
+    source: "weightedAverageRate"
+  - name: soma_holdings
+    arrow_type: int64
+    source: "somaHoldings"
+  - name: theo_avail_to_borrow
+    arrow_type: int64
+    source: "theoAvailToBorrow"
+  - name: actual_avail_to_borrow
+    arrow_type: int64
+    source: "actualAvailToBorrow"
+  - name: outstanding_loans
+    arrow_type: int64
+    source: "outstandingLoans"
+  - name: ingested_at_utc
+    arrow_type: timestamp_utc_ms
+    source: "$ingested_at_utc"
+    exclude_from_hash: true

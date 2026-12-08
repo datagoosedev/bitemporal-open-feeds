@@ -1,0 +1,114 @@
+dataset_id: us_fda_device_recalls_pit_v1
+version: "1.0.0"
+title: "US FDA Medical Device Enforcement Reports & Recalls (2025+)"
+short_label: "US FDA Device Recalls"
+description: "Weekly openFDA Medical Device Enforcement Reports dataset (report dates 2025 onward) tracking recalling firms, Class I/II/III classifications, recall status transitions, product descriptions, and distribution footprints."
+vertical: "Healthcare & Pharma"
+region: "US"
+cadence: "weekly"
+d1_sync: false
+license_spdx_or_name: "CC0-1.0 (openFDA Public Domain)"
+source_url: "https://api.fda.gov/device/enforcement.json?search=report_date:[20250101+TO+20991231]&sort=report_date:asc"
+overwrite_mechanic: "openFDA medical device enforcement records mutate in place as recalls move from Ongoing to Terminated/Completed or receive amended classifications without snapshot history."
+entity_join_keys:
+  - recalling_firm
+  - recall_number
+  - event_id
+
+driver: "paginated_json_api"
+records_path: "results"
+known_time_json_path: "meta.last_updated"
+pagination:
+  mode: "cursor"
+  limit_param: "limit"
+  next_cursor_path: "$http_link_next"
+  page_size: 1000
+  max_pages: 100
+change_gated: false
+use_http_last_modified: false
+event_time_sources:
+  - report_date
+  - recall_initiation_date
+  - center_classification_date
+entity_name_source: "recalling_firm"
+entity_id_prefix: "US_FDA_DEV_REC"
+
+natural_key_columns:
+  - recall_number
+snapshot_mode: "full_snapshot_diff"
+drop_columns:
+  - openfda
+max_delete_pct: 0.25
+min_row_count: 1000
+
+columns:
+  - name: recall_number
+    arrow_type: string
+    nullable: false
+    source: "recall_number"
+  - name: event_id
+    arrow_type: string
+    source: "event_id"
+  - name: status
+    arrow_type: string
+    source: "status"
+  - name: classification
+    arrow_type: string
+    source: "classification"
+  - name: product_type
+    arrow_type: string
+    source: "product_type"
+  - name: recalling_firm
+    arrow_type: string
+    source: "recalling_firm"
+  - name: voluntary_mandated
+    arrow_type: string
+    source: "voluntary_mandated"
+  - name: initial_firm_notification
+    arrow_type: string
+    source: "initial_firm_notification"
+  - name: report_date
+    arrow_type: date32
+    source: "report_date"
+  - name: recall_initiation_date
+    arrow_type: date32
+    source: "recall_initiation_date"
+  - name: center_classification_date
+    arrow_type: date32
+    source: "center_classification_date"
+  - name: product_description
+    arrow_type: string
+    source: "product_description"
+  - name: product_quantity
+    arrow_type: string
+    source: "product_quantity"
+  - name: reason_for_recall
+    arrow_type: string
+    source: "reason_for_recall"
+  - name: distribution_pattern
+    arrow_type: string
+    source: "distribution_pattern"
+  - name: code_info
+    arrow_type: string
+    source: "code_info"
+  - name: more_code_info
+    arrow_type: string
+    source: "more_code_info"
+  - name: address_1
+    arrow_type: string
+    source: "address_1"
+  - name: address_2
+    arrow_type: string
+    source: "address_2"
+  - name: city
+    arrow_type: string
+    source: "city"
+  - name: state
+    arrow_type: string
+    source: "state"
+  - name: postal_code
+    arrow_type: string
+    source: "postal_code"
+  - name: country
+    arrow_type: string
+    source: "country"

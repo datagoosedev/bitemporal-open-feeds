@@ -1,0 +1,66 @@
+name: Ingest Open Feeds
+
+on:
+  schedule:
+    - cron: "15 */4 * * *"   # Hourly/intraday open feeds
+    - cron: "30 6 * * *"     # Daily open feeds
+    - cron: "30 7 * * 0"     # Weekly open feeds
+  workflow_dispatch:
+    inputs:
+      dataset:
+        description: "Dataset ID(s) or tier (tier:hourly, tier:daily, tier:weekly, all)"
+        required: false
+        default: "tier:daily"
+        type: string
+      dry_run:
+        description: "Dry run without writing to R2"
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: open-feeds-${{ github.event.schedule || inputs.dataset || 'manual' }}
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+        with:
+          enable-cache: true
+          python-version: "3.12"
+      - run: uv sync
+
+      - name: Run open-source declarative feed ingestion
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_BUCKET_NAME: ${{ vars.R2_BUCKET_NAME || 'bitemporal-catalog-prod' }}
+          BITEMPORAL_SEC_USER_AGENT: ${{ vars.BITEMPORAL_SEC_USER_AGENT || 'bitemporal-open-feeds support@bitemporal.dev' }}
+          SCHEDULE_EXPR: ${{ github.event.schedule }}
+          INPUT_DATASET: ${{ inputs.dataset }}
+          DRY_RUN: ${{ inputs.dry_run == true && 'true' || 'false' }}
+        run: |
+          if [ -n "$INPUT_DATASET" ]; then
+            selector="$INPUT_DATASET"
+          elif [ "$SCHEDULE_EXPR" = "15 */4 * * *" ]; then
+            selector="tier:hourly"
+          elif [ "$SCHEDULE_EXPR" = "30 7 * * 0" ]; then
+            selector="tier:weekly"
+          else
+            selector="tier:daily"
+          fi
+
+          if [ -z "${CLOUDFLARE_API_TOKEN:-}" ] || [ -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]; then
+            echo "CLOUDFLARE_API_TOKEN/CLOUDFLARE_ACCOUNT_ID not configured; running dry-run validation."
+            uv run python scripts/ingest_open_feeds.py --dataset "$selector" --dry-run
+          elif [ "$DRY_RUN" = "true" ]; then
+            uv run python scripts/ingest_open_feeds.py --dataset "$selector" --dry-run
+          else
+            uv run python scripts/ingest_open_feeds.py --source r2 --dataset "$selector"
+          fi

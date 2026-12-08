@@ -1,0 +1,82 @@
+dataset_id: us_fda_rems_programs_pit_v1
+version: "1.0.0"
+title: "US FDA Risk Evaluation & Mitigation Strategies (REMS) Products"
+short_label: "US FDA REMS"
+description: "Daily U.S. FDA Risk Evaluation and Mitigation Strategies (REMS) drug-product safety restriction catalog tracking REMS additions, modifications, application numbers (NDA/BLA/ANDA), and REMS release/withdrawal dates."
+vertical: "Healthcare & Pharma"
+region: "US"
+cadence: "daily"
+d1_sync: true
+cron_enabled: true
+license_spdx_or_name: "CC0-1.0"
+source_url: "https://www.accessdata.fda.gov/scripts/cder/rems/index.cfm?event=csvRemsProduct.page"
+overwrite_mechanic: "FDA CDER REMS CSV overwrites program enrollment requirements, added/approval dates, and REMS release withdrawal dates in place."
+entity_join_keys:
+  - rems_id
+  - trade_name
+  - established_name
+  - application_number
+
+driver: "http_csv"
+skip_rows: 1
+event_time_sources:
+  - Withdrawal_Date
+  - Approval_Date
+  - Added_Date
+entity_name_source: "Trade_Name"
+resolve_sec_entities: true
+entity_id_prefix: "US_FDA_REMS"
+
+natural_key_columns:
+  - rems_id
+  - rems_product_id
+snapshot_mode: "full_snapshot_diff"
+max_delete_pct: 0.25
+min_row_count: 40
+
+columns:
+  - name: rems_id
+    arrow_type: string
+    nullable: false
+    source: "REMSID"
+  - name: rems_product_id
+    arrow_type: string
+    nullable: false
+    source: "REMS_Product_ID"
+  - name: rems_name
+    arrow_type: string
+    source: "REMS_Name"
+  - name: established_name
+    arrow_type: string
+    source: "Established_Name"
+  - name: trade_name
+    arrow_type: string
+    source: "Trade_Name"
+  - name: dosage_form
+    arrow_type: string
+    source: "Dosage_Form"
+  - name: application_type
+    arrow_type: string
+    source: "Application_Type"
+  - name: application_number
+    arrow_type: string
+    source: "Application_Number"
+  - name: added_date
+    arrow_type: date32
+    source: "Added_Date"
+  - name: approval_date
+    arrow_type: date32
+    source: "Approval_Date"
+  - name: withdrawal_date
+    arrow_type: date32
+    source: "Withdrawal_Date"
+  - name: label_link
+    arrow_type: string
+    source: "Label_Link"
+  - name: drugs_at_fda_link
+    arrow_type: string
+    source: "Drugs at FDA Link"
+  - name: ingested_at_utc
+    arrow_type: timestamp_utc_ms
+    source: "$ingested_at_utc"
+    exclude_from_hash: true

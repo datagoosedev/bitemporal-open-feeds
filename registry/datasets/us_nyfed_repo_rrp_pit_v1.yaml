@@ -1,0 +1,71 @@
+dataset_id: us_nyfed_repo_rrp_pit_v1
+version: "1.0.0"
+title: "NY Fed Repo & Overnight Reverse Repo (ON RRP) Operations"
+short_label: "NY Fed Repo & ON RRP"
+description: "Daily Federal Reserve Bank of New York Repo and Overnight Reverse Repo (ON RRP) operation results from 2018 onward including operation IDs, operation type, term, total dollar amounts submitted and accepted, settlement/maturity dates, and last-updated timestamps."
+vertical: "Macro & Sovereign Finance"
+region: "US"
+cadence: "daily"
+d1_sync: true
+cron_enabled: true
+license_spdx_or_name: "Public Domain (Federal Reserve Bank of New York Markets Data)"
+source_url: "https://markets.newyorkfed.org/api/rp/results/search.json?startDate=2018-01-01"
+overwrite_mechanic: "NY Fed updates intraday repo and reverse repo operation results in place as auctions close and settle; this feed preserves every observed revision and lastUpdated timestamp."
+entity_join_keys:
+  - operation_id
+  - operation_type
+
+driver: "http_json_records"
+records_path: "repo.operations"
+change_gated: true
+use_http_last_modified: true
+event_time_sources:
+  - operationDate
+  - settlementDate
+entity_name_source: "operationType"
+entity_id_prefix: "US_NYFED_RRP"
+
+natural_key_columns:
+  - operation_id
+snapshot_mode: "append_only"
+min_row_count: 1000
+
+columns:
+  - name: operation_id
+    arrow_type: string
+    nullable: false
+    source: "operationId"
+  - name: operation_date
+    arrow_type: date32
+    nullable: false
+    source: "operationDate"
+  - name: settlement_date
+    arrow_type: date32
+    source: "settlementDate"
+  - name: maturity_date
+    arrow_type: date32
+    source: "maturityDate"
+  - name: operation_type
+    arrow_type: string
+    source: "operationType"
+  - name: operation_method
+    arrow_type: string
+    source: "operationMethod"
+  - name: auction_status
+    arrow_type: string
+    source: "auctionStatus"
+  - name: term
+    arrow_type: string
+    source: "term"
+  - name: term_calendar_days
+    arrow_type: int32
+    source: "termCalenderDays"
+  - name: total_amt_submitted
+    arrow_type: float64
+    source: "totalAmtSubmitted"
+  - name: total_amt_accepted
+    arrow_type: float64
+    source: "totalAmtAccepted"
+  - name: last_updated_utc
+    arrow_type: timestamp_utc_ms
+    source: "lastUpdated"

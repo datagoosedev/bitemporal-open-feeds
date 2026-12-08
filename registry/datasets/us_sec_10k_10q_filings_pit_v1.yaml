@@ -1,0 +1,71 @@
+dataset_id: us_sec_10k_10q_filings_pit_v1
+version: "1.0.0"
+title: "US SEC Form 10-K & 10-Q Periodic Financial Filings"
+short_label: "SEC Form 10-K & 10-Q Filings"
+description: "Point-in-time U.S. SEC EDGAR Form 10-K, 10-K/A, 10-Q, and 10-Q/A annual and quarterly financial report filings with accession numbers, filing dates, fiscal period ending dates, CIKs, SIC codes, and company display names."
+vertical: "SEC Filings"
+region: "US"
+cadence: "hourly"
+d1_sync: true
+cron_enabled: true
+license_spdx_or_name: "Public Domain (17 USC 105)"
+source_url: "https://efts.sec.gov/LATEST/search-index?forms=10-K,10-Q"
+overwrite_mechanic: "Public companies file Form 10-K/A and 10-Q/A restatements and amendments that revise prior financial statements; this feed preserves every immutable accession and observation timestamp."
+entity_join_keys:
+  - accession_number
+  - ciks
+
+driver: "paginated_json_api"
+records_path: "hits.hits"
+pagination:
+  mode: "offset_limit"
+  limit_param: "size"
+  offset_param: "from"
+  page_size: 100
+  max_pages: 30
+  allow_max_pages_stop: true
+http_headers:
+  User-Agent: "BitemporalCatalog research@bitemporal.dev"
+change_gated: false
+use_http_last_modified: false
+event_time_sources:
+  - _source.file_date
+  - _source.period_ending
+entity_name_source: "_source.display_names"
+entity_id_prefix: "US_SEC_10KQ"
+
+natural_key_columns:
+  - accession_number
+snapshot_mode: "append_only"
+min_row_count: 50
+
+columns:
+  - name: accession_number
+    arrow_type: string
+    nullable: false
+    source: "_source.adsh"
+  - name: form_type
+    arrow_type: string
+    source: "_source.form"
+  - name: file_date
+    arrow_type: date32
+    nullable: false
+    source: "_source.file_date"
+  - name: period_ending
+    arrow_type: date32
+    source: "_source.period_ending"
+  - name: ciks
+    arrow_type: string
+    source: "_source.ciks"
+  - name: display_names
+    arrow_type: string
+    source: "_source.display_names"
+  - name: sics
+    arrow_type: string
+    source: "_source.sics"
+  - name: inc_states
+    arrow_type: string
+    source: "_source.inc_states"
+  - name: file_num
+    arrow_type: string
+    source: "_source.file_num"

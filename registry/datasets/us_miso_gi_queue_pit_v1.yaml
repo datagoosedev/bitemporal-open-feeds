@@ -1,0 +1,99 @@
+dataset_id: us_miso_gi_queue_pit_v1
+version: "1.1.0"
+title: "US MISO Generator Interconnection Queue"
+short_label: "US MISO GI Queue"
+description: "Daily Midcontinent ISO (MISO) public generator interconnection queue tracking active, withdrawn, and completed projects, summer and winter net MW capacity, study phases, and target in-service dates."
+vertical: "Energy & Utilities"
+region: "US"
+cadence: "daily"
+license_spdx_or_name: "MISO Public Market Data"
+source_url: "https://www.misoenergy.org/api/giqueue/getprojects"
+overwrite_mechanic: "MISO getprojects JSON overwrites project study phases, application status, MW allocations, and target in-service dates in place daily."
+entity_join_keys:
+  - transmission_owner
+  - project_number
+
+driver: "http_json_records"
+change_gated: false
+event_time_sources:
+  - queueDate
+entity_name_source: "transmissionOwner"
+entity_id_prefix: "US_MISO"
+
+natural_key_columns:
+  - project_number
+snapshot_mode: "full_snapshot_diff"
+drop_columns:
+  - id
+max_delete_pct: 0.25
+min_row_count: 1000
+
+columns:
+  - name: miso_project_id
+    arrow_type: int64
+    nullable: true
+    source: "id"
+  - name: project_number
+    arrow_type: string
+    nullable: false
+    source: "projectNumber"
+  - name: application_status
+    arrow_type: string
+    source: "applicationStatus"
+  - name: fuel_type
+    arrow_type: string
+    source: "fuelType"
+  - name: facility_type
+    arrow_type: string
+    source: "facilityType"
+  - name: summer_net_mw
+    arrow_type: float64
+    source: "summerNetMW"
+  - name: winter_net_mw
+    arrow_type: float64
+    source: "winterNetMW"
+  - name: state
+    arrow_type: string
+    source: "state"
+  - name: county
+    arrow_type: string
+    source: "county"
+  - name: transmission_owner
+    arrow_type: string
+    source: "transmissionOwner"
+  - name: poi_name
+    arrow_type: string
+    source: "poiName"
+  - name: study_cycle
+    arrow_type: string
+    source: "studyCycle"
+  - name: study_group
+    arrow_type: string
+    source: "studyGroup"
+  - name: study_phase
+    arrow_type: string
+    source: "studyPhase"
+  - name: svc_type
+    arrow_type: string
+    source: "svcType"
+  - name: post_gia_status
+    arrow_type: string
+    source: "postGIAStatus"
+  - name: queue_date
+    arrow_type: date32
+    source: "queueDate"
+  - name: in_service_date
+    arrow_type: date32
+    source: "inService"
+  - name: dp1_eris_mw
+    arrow_type: float64
+    source: "dp1ErisMw"
+  - name: dp1_nris_mw
+    arrow_type: float64
+    source: "dp1NrisMw"
+  - name: dp2_eris_mw
+    arrow_type: float64
+    source: "dp2ErisMw"
+  - name: dp2_nris_mw
+    arrow_type: float64
+    source: "dp2NrisMw"

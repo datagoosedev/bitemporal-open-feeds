@@ -1,0 +1,75 @@
+dataset_id: it_aifa_drug_shortages_pit_v1
+version: "1.0.0"
+title: "Italy AIFA Temporarily Deficient Medicines Register (Farmaci Carenti)"
+short_label: "Italy AIFA Shortages"
+description: "Daily Italian Medicines Agency (AIFA) official CSV of temporarily unavailable medicines including AIC codes, active ingredients, ATC classifications, MAH holders, shortage start/expected end dates, equivalent flags, and reasons under CC BY 4.0."
+vertical: "Healthcare & Pharma"
+region: "IT"
+cadence: "daily"
+license_spdx_or_name: "CC-BY-4.0"
+source_url: "https://www.aifa.gov.it/documents/20142/847339/elenco_medicinali_carenti.csv"
+overwrite_mechanic: "AIFA overwrites elenco_medicinali_carenti.csv in place daily, erasing resolved shortages and historical Fine presunta expected recovery dates."
+entity_join_keys:
+  - mah_holder
+  - aic_code
+  - atc_code
+
+driver: "http_csv"
+encoding: "cp1252"
+delimiter: ";"
+skip_rows: 2
+strip_header_whitespace: true
+change_gated: true
+use_http_last_modified: true
+event_time_sources:
+  - Data inizio
+entity_name_source: "Titolare AIC"
+entity_id_prefix: "IT_AIFA"
+
+natural_key_columns:
+  - aic_code
+snapshot_mode: "full_snapshot_diff"
+max_delete_pct: 0.35
+min_row_count: 500
+
+columns:
+  - name: aic_code
+    arrow_type: string
+    nullable: false
+    source: "Codice AIC"
+  - name: medicine_name
+    arrow_type: string
+    source: "Nome medicinale"
+  - name: active_ingredient
+    arrow_type: string
+    source: "Principio attivo"
+  - name: dosage_form
+    arrow_type: string
+    source: "Forma farmaceutica e dosaggio"
+  - name: mah_holder
+    arrow_type: string
+    source: "Titolare AIC"
+  - name: shortage_start_date
+    arrow_type: date32
+    source: "Data inizio"
+  - name: expected_end_date
+    arrow_type: date32
+    source: "Fine presunta"
+  - name: has_equivalent
+    arrow_type: string
+    source: "Equivalente"
+  - name: reason
+    arrow_type: string
+    source: "Motivazioni"
+  - name: aifa_guidance
+    arrow_type: string
+    source: "Suggerimenti/Indicazioni AIFA"
+  - name: aifa_note
+    arrow_type: string
+    source: "Nota AIFA"
+  - name: reimbursement_class
+    arrow_type: string
+    source: "Classe di rimborsabilità"
+  - name: atc_code
+    arrow_type: string
+    source: "Codice ATC"

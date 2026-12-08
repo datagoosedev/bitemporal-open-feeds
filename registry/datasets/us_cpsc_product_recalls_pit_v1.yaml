@@ -1,0 +1,100 @@
+dataset_id: us_cpsc_product_recalls_pit_v1
+version: "1.0.0"
+title: "US CPSC Consumer Product Safety Recalls (Full History)"
+short_label: "US CPSC Product Recalls"
+description: "Daily U.S. Consumer Product Safety Commission (CPSC) full historical recalls feed linking manufacturers, major retail chains, UPCs, affected unit counts, hazards, injuries, and remedies in place under 17 USC 105 Public Domain."
+vertical: "Consumer & Retail Safety"
+region: "US"
+cadence: "daily"
+d1_sync: false
+license_spdx_or_name: "Public Domain (17 USC 105)"
+source_url: "https://www.saferproducts.gov/RestWebServices/Recall?format=json"
+overwrite_mechanic: "CPSC RestWebServices/Recall API mutates expanded recalls, retailer lists, injury counts, and remedy options in place without preserving historical snapshots."
+entity_join_keys:
+  - primary_manufacturer
+  - primary_retailer
+  - recall_id
+  - recall_number
+
+driver: "http_json_records"
+change_gated: false
+use_http_last_modified: false
+event_time_sources:
+  - LastPublishDate
+  - RecallDate
+entity_name_source: "Manufacturers.Name"
+entity_id_prefix: "US_CPSC"
+
+natural_key_columns:
+  - recall_id
+snapshot_mode: "full_snapshot_diff"
+drop_columns:
+  - Images
+max_delete_pct: 0.25
+min_row_count: 5000
+
+columns:
+  - name: recall_id
+    arrow_type: int64
+    nullable: false
+    source: "RecallID"
+  - name: recall_number
+    arrow_type: string
+    source: "RecallNumber"
+  - name: recall_date
+    arrow_type: date32
+    source: "RecallDate"
+  - name: last_publish_date
+    arrow_type: date32
+    source: "LastPublishDate"
+  - name: title
+    arrow_type: string
+    source: "Title"
+  - name: description
+    arrow_type: string
+    source: "Description"
+  - name: url
+    arrow_type: string
+    source: "URL"
+  - name: consumer_contact
+    arrow_type: string
+    source: "ConsumerContact"
+  - name: sold_at_label
+    arrow_type: string
+    source: "SoldAtLabel"
+  - name: primary_manufacturer
+    arrow_type: string
+    source: "Manufacturers.Name"
+  - name: primary_retailer
+    arrow_type: string
+    source: "Retailers.Name"
+  - name: products_json
+    arrow_type: string
+    source: "Products"
+  - name: manufacturers_json
+    arrow_type: string
+    source: "Manufacturers"
+  - name: retailers_json
+    arrow_type: string
+    source: "Retailers"
+  - name: importers_json
+    arrow_type: string
+    source: "Importers"
+  - name: distributors_json
+    arrow_type: string
+    source: "Distributors"
+  - name: injuries_json
+    arrow_type: string
+    source: "Injuries"
+  - name: hazards_json
+    arrow_type: string
+    source: "Hazards"
+  - name: remedies_json
+    arrow_type: string
+    source: "Remedies"
+  - name: product_upcs_json
+    arrow_type: string
+    source: "ProductUPCs"
+  - name: manufacturer_countries_json
+    arrow_type: string
+    source: "ManufacturerCountries"

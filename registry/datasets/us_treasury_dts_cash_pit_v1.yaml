@@ -1,0 +1,70 @@
+dataset_id: us_treasury_dts_cash_pit_v1
+version: "1.0.0"
+title: "US Daily Treasury Statement (TGA Operating Cash Balance)"
+short_label: "Treasury TGA Cash Balance"
+description: "Daily U.S. Department of the Treasury Daily Treasury Statement (DTS) Operating Cash Balance including the Treasury General Account (TGA) opening and closing balances, month-to-date and fiscal-year-to-date baselines across full FiscalData history."
+vertical: "Macro & Sovereign Finance"
+region: "US"
+cadence: "daily"
+d1_sync: true
+cron_enabled: true
+license_spdx_or_name: "Public Domain (17 USC 105)"
+source_url: "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/operating_cash_balance?sort=-record_date"
+overwrite_mechanic: "Treasury FiscalData updates Daily Treasury Statement operating cash tables in place when prior-day settlement adjustments post; append-only snapshots preserve each published cash balance."
+entity_join_keys:
+  - account_type
+  - record_date
+
+driver: "paginated_json_api"
+records_path: "data"
+pagination:
+  mode: "page_number"
+  limit_param: "page[size]"
+  page_param: "page[number]"
+  page_size: 5000
+  max_pages: 10
+change_gated: true
+use_http_last_modified: true
+event_time_sources:
+  - record_date
+entity_name_source: "account_type"
+entity_id_prefix: "US_TSY_TGA"
+
+natural_key_columns:
+  - record_date
+  - account_type
+  - src_line_nbr
+snapshot_mode: "append_only"
+min_row_count: 5000
+
+columns:
+  - name: record_date
+    arrow_type: date32
+    nullable: false
+    source: "record_date"
+  - name: account_type
+    arrow_type: string
+    nullable: false
+    source: "account_type"
+  - name: src_line_nbr
+    arrow_type: string
+    nullable: false
+    source: "src_line_nbr"
+  - name: open_today_bal
+    arrow_type: float64
+    source: "open_today_bal"
+  - name: close_today_bal
+    arrow_type: float64
+    source: "close_today_bal"
+  - name: open_month_bal
+    arrow_type: float64
+    source: "open_month_bal"
+  - name: open_fiscal_year_bal
+    arrow_type: float64
+    source: "open_fiscal_year_bal"
+  - name: record_fiscal_year
+    arrow_type: int32
+    source: "record_fiscal_year"
+  - name: record_fiscal_quarter
+    arrow_type: int32
+    source: "record_fiscal_quarter"

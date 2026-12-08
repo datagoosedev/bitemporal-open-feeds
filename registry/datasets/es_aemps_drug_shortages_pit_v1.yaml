@@ -1,0 +1,59 @@
+dataset_id: es_aemps_drug_shortages_pit_v1
+version: "1.0.0"
+title: "Spain AEMPS CIMA Medicine Supply Problems (Problemas de Suministro)"
+short_label: "Spain AEMPS Shortages"
+description: "Daily Spanish Agency of Medicines and Medical Devices (AEMPS) CIMA REST API tracking active medicine supply problems by Codigo Nacional (CN), expected end dates, supply problem severity types, and guidance notes."
+vertical: "Healthcare & Pharma"
+region: "ES"
+cadence: "daily"
+license_spdx_or_name: "AEMPS CIMA Legal Notice"
+source_url: "https://cima.aemps.es/cima/rest/psuministro"
+overwrite_mechanic: "AEMPS CIMA psuministro endpoint overwrites active flags, expected restoration dates (ffin), and shortage guidance notes in place daily without storing prior shortage vintages."
+entity_join_keys:
+  - codigo_nacional
+  - medicine_presentation
+
+driver: "paginated_json_api"
+records_path: "resultados"
+pagination:
+  mode: "page_number"
+  limit_param: "tamanioPagina"
+  page_param: "pagina"
+  page_size: 200
+  max_pages: 50
+change_gated: false
+use_http_last_modified: false
+event_time_sources:
+  - fini
+entity_name_source: "nombre"
+entity_id_prefix: "ES_AEMPS"
+
+natural_key_columns:
+  - codigo_nacional
+snapshot_mode: "full_snapshot_diff"
+max_delete_pct: 0.40
+min_row_count: 200
+
+columns:
+  - name: codigo_nacional
+    arrow_type: string
+    nullable: false
+    source: "cn"
+  - name: medicine_presentation
+    arrow_type: string
+    source: "nombre"
+  - name: shortage_type_code
+    arrow_type: int64
+    source: "tipoProblemaSuministro"
+  - name: active
+    arrow_type: bool
+    source: "activo"
+  - name: start_date
+    arrow_type: date32
+    source: "fini"
+  - name: expected_end_date
+    arrow_type: date32
+    source: "ffin"
+  - name: observations
+    arrow_type: string
+    source: "observ"

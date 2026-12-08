@@ -1,0 +1,92 @@
+dataset_id: us_nhtsa_odi_investigations_pit_v1
+version: "1.0.0"
+title: "US NHTSA ODI Auto Defect Investigations (FLAT_INV)"
+short_label: "US NHTSA Defect Investigations"
+description: "Daily U.S. National Highway Traffic Safety Administration (NHTSA) Office of Defects Investigation (ODI) FLAT_INV registry tracking PE/EA/RQ defect investigations by OEM, make, model, component, open/close dates, and linked recall campaign numbers."
+vertical: "Automotive & Mobility"
+region: "US"
+cadence: "daily"
+d1_sync: false
+license_spdx_or_name: "Public Domain (17 USC 105)"
+source_url: "https://static.nhtsa.gov/odi/ffdd/inv/FLAT_INV.zip"
+overwrite_mechanic: "NHTSA overwrites FLAT_INV.zip in place daily as Preliminary Evaluations escalate to Engineering Analyses, close dates populate, or safety recall campaign numbers link."
+entity_join_keys:
+  - manufacturer_name
+  - make
+  - model
+  - nhtsa_action_number
+  - recall_campaign_number
+
+driver: "zip_member_csv"
+zip_member_pattern: "FLAT_INV\\.txt$"
+change_gated: true
+use_http_last_modified: true
+encoding: "latin-1"
+delimiter: "\t"
+strip_header_whitespace: true
+csv_headers:
+  - NHTSA_ACTION_NUMBER
+  - MAKE
+  - MODEL
+  - YEAR
+  - COMPNAME
+  - MFR_NAME
+  - ODATE
+  - CDATE
+  - CAMPNO
+  - SUBJECT
+  - SUMMARY
+event_time_sources:
+  - CDATE
+  - ODATE
+entity_name_source: "MFR_NAME"
+entity_id_prefix: "US_NHTSA_ODI"
+
+natural_key_columns:
+  - nhtsa_action_number
+  - make
+  - model
+  - model_year
+  - component_name
+snapshot_mode: "full_snapshot_diff"
+drop_columns:
+  - SUMMARY
+max_delete_pct: 0.25
+min_row_count: 25000
+
+columns:
+  - name: nhtsa_action_number
+    arrow_type: string
+    nullable: false
+    source: "NHTSA_ACTION_NUMBER"
+  - name: make
+    arrow_type: string
+    nullable: false
+    source: "MAKE"
+  - name: model
+    arrow_type: string
+    nullable: false
+    source: "MODEL"
+  - name: model_year
+    arrow_type: string
+    nullable: false
+    source: "YEAR"
+  - name: component_name
+    arrow_type: string
+    nullable: false
+    source: "COMPNAME"
+  - name: manufacturer_name
+    arrow_type: string
+    source: "MFR_NAME"
+  - name: open_date
+    arrow_type: date32
+    source: "ODATE"
+  - name: close_date
+    arrow_type: date32
+    source: "CDATE"
+  - name: recall_campaign_number
+    arrow_type: string
+    source: "CAMPNO"
+  - name: subject
+    arrow_type: string
+    source: "SUBJECT"

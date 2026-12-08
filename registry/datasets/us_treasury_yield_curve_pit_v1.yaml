@@ -1,0 +1,98 @@
+dataset_id: us_treasury_yield_curve_pit_v1
+version: "1.0.0"
+title: "US Treasury Daily Par Yield Curve Rates (1M to 30Y)"
+short_label: "US Treasury Yield Curve"
+description: "Daily U.S. Department of the Treasury Constant Maturity Par Yield Curve rates across 1M, 1.5M, 2M, 3M, 4M, 6M, 1Y, 2Y, 3Y, 5Y, 7Y, 10Y, 20Y, and 30Y maturities from 2020 onward."
+vertical: "Macro & Sovereign Finance"
+region: "US"
+cadence: "daily"
+d1_sync: true
+cron_enabled: true
+license_spdx_or_name: "Public Domain (17 USC 105)"
+source_url: "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&field_tdr_date_value=2026&page&_format=csv"
+overwrite_mechanic: "U.S. Treasury occasionally revises daily constant-maturity par yield curve CSV files in place when closing benchmark quotes are corrected."
+entity_join_keys:
+  - curve_date
+
+driver: "http_csv"
+change_gated: false
+use_http_last_modified: true
+event_time_sources:
+  - Date
+entity_id_prefix: "US_TSY_YC"
+
+sources:
+  - name: "yc_2020"
+    url: "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2020/all?type=daily_treasury_yield_curve&field_tdr_date_value=2020&page&_format=csv"
+    min_rows: 200
+  - name: "yc_2021"
+    url: "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2021/all?type=daily_treasury_yield_curve&field_tdr_date_value=2021&page&_format=csv"
+    min_rows: 200
+  - name: "yc_2022"
+    url: "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2022/all?type=daily_treasury_yield_curve&field_tdr_date_value=2022&page&_format=csv"
+    min_rows: 200
+  - name: "yc_2023"
+    url: "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2023/all?type=daily_treasury_yield_curve&field_tdr_date_value=2023&page&_format=csv"
+    min_rows: 200
+  - name: "yc_2024"
+    url: "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2024/all?type=daily_treasury_yield_curve&field_tdr_date_value=2024&page&_format=csv"
+    min_rows: 200
+  - name: "yc_2025"
+    url: "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2025/all?type=daily_treasury_yield_curve&field_tdr_date_value=2025&page&_format=csv"
+    min_rows: 200
+  - name: "yc_2026"
+    url: "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&field_tdr_date_value=2026&page&_format=csv"
+    min_rows: 100
+
+natural_key_columns:
+  - curve_date
+snapshot_mode: "append_only"
+min_row_count: 1400
+
+columns:
+  - name: curve_date
+    arrow_type: date32
+    nullable: false
+    source: "Date"
+  - name: rate_1m
+    arrow_type: float64
+    source: "1 Mo"
+  - name: rate_1_5m
+    arrow_type: float64
+    source: "1.5 Month"
+  - name: rate_2m
+    arrow_type: float64
+    source: "2 Mo"
+  - name: rate_3m
+    arrow_type: float64
+    source: "3 Mo"
+  - name: rate_4m
+    arrow_type: float64
+    source: "4 Mo"
+  - name: rate_6m
+    arrow_type: float64
+    source: "6 Mo"
+  - name: rate_1y
+    arrow_type: float64
+    source: "1 Yr"
+  - name: rate_2y
+    arrow_type: float64
+    source: "2 Yr"
+  - name: rate_3y
+    arrow_type: float64
+    source: "3 Yr"
+  - name: rate_5y
+    arrow_type: float64
+    source: "5 Yr"
+  - name: rate_7y
+    arrow_type: float64
+    source: "7 Yr"
+  - name: rate_10y
+    arrow_type: float64
+    source: "10 Yr"
+  - name: rate_20y
+    arrow_type: float64
+    source: "20 Yr"
+  - name: rate_30y
+    arrow_type: float64
+    source: "30 Yr"

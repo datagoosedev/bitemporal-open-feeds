@@ -1,0 +1,63 @@
+dataset_id: occ_options_position_limits_pit_v1
+version: "1.0.0"
+title: "OCC Equity Options Position Limits & Tiers Register"
+short_label: "OCC Position Limits"
+description: "Daily Options Clearing Corporation (OCC) equity option position limit feed across 6,300+ listed option symbols tracking position limit tiers (25k to 250k+ contracts in share equivalents), multi-exchange listings, and SEC CIK linkage."
+vertical: "Capital Markets & Short Interest"
+region: "US"
+cadence: "daily"
+d1_sync: true
+cron_enabled: true
+license_spdx_or_name: "LicenseRef-OCC-MarketData"
+source_url: "https://marketdata.theocc.com/delo-download?prodType=EU&downloadFields=OS;US;SN;EXCH;PL&format=txt"
+overwrite_mechanic: "OCC overwrites its daily position limit file when exchange position-limit tiers change (e.g. 25M vs 5M shares) or options delist."
+entity_join_keys:
+  - option_symbol
+  - underlying_symbol
+  - issuer_name
+
+driver: "http_csv"
+delimiter: "\t"
+csv_headers:
+  - option_symbol
+  - underlying_symbol
+  - issuer_name
+  - exchange_codes
+  - position_limit_shares
+  - trailing_pad
+drop_columns:
+  - trailing_pad
+entity_ticker_source: "underlying_symbol"
+entity_name_source: "issuer_name"
+resolve_sec_entities: true
+entity_id_prefix: "OCC_OPT"
+
+natural_key_columns:
+  - option_symbol
+snapshot_mode: "full_snapshot_diff"
+max_delete_pct: 0.25
+min_row_count: 2000
+
+columns:
+  - name: option_symbol
+    arrow_type: string
+    nullable: false
+    source: "option_symbol"
+  - name: underlying_symbol
+    arrow_type: string
+    nullable: false
+    source: "underlying_symbol"
+  - name: issuer_name
+    arrow_type: string
+    source: "issuer_name"
+  - name: exchange_codes
+    arrow_type: string
+    source: "exchange_codes"
+  - name: position_limit_shares
+    arrow_type: int64
+    nullable: false
+    source: "position_limit_shares"
+  - name: ingested_at_utc
+    arrow_type: timestamp_utc_ms
+    source: "$ingested_at_utc"
+    exclude_from_hash: true

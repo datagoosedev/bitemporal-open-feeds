@@ -1,0 +1,57 @@
+dataset_id: ct_dcp_liquor_suspensions_pit_v1
+version: "1.0.0"
+title: "Connecticut DCP Active & Scheduled Liquor Suspensions"
+short_label: "CT DCP Liquor Suspensions"
+description: "Daily Connecticut Department of Consumer Protection (DCP) Socrata dataset of active and scheduled liquor permit suspensions with credential identifiers, suspension date ranges, business premises, towns, and public placard URLs."
+vertical: "Alcohol & Regulatory"
+region: "US"
+cadence: "daily"
+d1_sync: false
+cron_enabled: false
+license_spdx_or_name: "Public Domain (Connecticut Open Data)"
+source_url: "https://data.ct.gov/resource/i2yq-278d.json?$limit=50000"
+overwrite_mechanic: "Connecticut DCP removes completed liquor permit suspensions from the active Socrata feed once the suspension window elapses."
+entity_join_keys:
+  - business
+  - credential
+
+driver: "http_json_records"
+change_gated: true
+use_http_last_modified: true
+event_time_sources:
+  - start_date_of_suspension
+  - suspended_through_and_including
+entity_name_source: "business"
+entity_id_prefix: "US_CT_DCP"
+
+natural_key_columns:
+  - credential
+  - start_date_of_suspension
+snapshot_mode: "full_snapshot_diff"
+max_delete_pct: 0.50
+min_row_count: 50
+
+columns:
+  - name: credential
+    arrow_type: string
+    nullable: false
+    source: "credential"
+  - name: start_date_of_suspension
+    arrow_type: date32
+    nullable: false
+    source: "start_date_of_suspension"
+  - name: suspended_through_and_including
+    arrow_type: date32
+    source: "suspended_through_and_including"
+  - name: business
+    arrow_type: string
+    source: "business"
+  - name: address
+    arrow_type: string
+    source: "address"
+  - name: town
+    arrow_type: string
+    source: "town"
+  - name: placard_url
+    arrow_type: string
+    source: "click_to_view_placard.url"

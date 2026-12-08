@@ -1,0 +1,95 @@
+dataset_id: us_ita_csl_entities_pit_v1
+version: "1.0.0"
+title: "US ITA Consolidated Screening List (Entities, Vessels & Aircraft)"
+short_label: "US ITA CSL Sanctions"
+description: "Daily U.S. Commerce ITA, BIS, State, and Treasury Consolidated Screening List filtered strictly to non-individual corporate Entities, Vessels, and Aircraft with personal DOB and citizenship columns dropped."
+vertical: "Sanctions & Export Controls"
+region: "US"
+cadence: "daily"
+license_spdx_or_name: "Public Domain (17 USC 105)"
+source_url: "https://data.trade.gov/downloadable_consolidated_screening_list/v1/consolidated.csv"
+overwrite_mechanic: "ITA consolidated.csv overwrites entity designations, Federal Register notices, and removals daily without retaining historical snapshots."
+entity_join_keys:
+  - name
+  - entity_number
+
+driver: "http_csv"
+change_gated: true
+use_http_last_modified: true
+encoding: "utf-8-sig"
+delimiter: ","
+strip_header_whitespace: true
+event_time_sources:
+  - start_date
+entity_name_source: "name"
+entity_id_prefix: "US_CSL"
+
+natural_key_columns:
+  - csl_entry_id
+snapshot_mode: "full_snapshot_diff"
+row_filter_expr: "type in ('Entity', 'Vessel', 'Aircraft')"
+drop_columns:
+  - dates_of_birth
+  - places_of_birth
+  - citizenships
+  - nationalities
+  - title
+max_delete_pct: 0.25
+min_row_count: 5000
+
+columns:
+  - name: csl_entry_id
+    arrow_type: string
+    nullable: false
+    source: "_id"
+  - name: source
+    arrow_type: string
+    source: "source"
+  - name: entity_number
+    arrow_type: string
+    source: "entity_number"
+  - name: type
+    arrow_type: string
+    source: "type"
+  - name: programs
+    arrow_type: string
+    source: "programs"
+  - name: name
+    arrow_type: string
+    source: "name"
+  - name: addresses
+    arrow_type: string
+    source: "addresses"
+  - name: federal_register_notice
+    arrow_type: string
+    source: "federal_register_notice"
+  - name: start_date
+    arrow_type: date32
+    source: "start_date"
+  - name: end_date
+    arrow_type: date32
+    source: "end_date"
+  - name: standard_order
+    arrow_type: string
+    source: "standard_order"
+  - name: license_requirement
+    arrow_type: string
+    source: "license_requirement"
+  - name: license_policy
+    arrow_type: string
+    source: "license_policy"
+  - name: call_sign
+    arrow_type: string
+    source: "call_sign"
+  - name: vessel_type
+    arrow_type: string
+    source: "vessel_type"
+  - name: vessel_flag
+    arrow_type: string
+    source: "vessel_flag"
+  - name: vessel_owner
+    arrow_type: string
+    source: "vessel_owner"
+  - name: source_information_url
+    arrow_type: string
+    source: "source_information_url"

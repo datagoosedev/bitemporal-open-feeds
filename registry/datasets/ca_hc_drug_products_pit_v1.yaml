@@ -1,0 +1,61 @@
+dataset_id: ca_hc_drug_products_pit_v1
+version: "1.0.0"
+title: "Health Canada Drug Product Database Master Products"
+short_label: "Canada Drug Products (DIN)"
+description: "Daily Health Canada Drug Product Database (DPD) master product directory mapping drug_code keys 1-to-1 to 8-digit Drug Identification Numbers (DIN), brand names, manufacturer company names, active ingredient groups, and product classes under OGL-Canada-2.0."
+vertical: "Healthcare & Pharma"
+region: "CA"
+cadence: "daily"
+d1_sync: false
+license_spdx_or_name: "OGL-Canada-2.0"
+source_url: "https://health-products.canada.ca/api/drug/drugproduct/?lang=en&type=json"
+overwrite_mechanic: "Health Canada DPD drugproduct API overwrites brand names, marketing authorization company names, descriptors, and active ingredient counts in place without historical product snapshots."
+entity_join_keys:
+  - company_name
+  - drug_identification_number
+  - drug_code
+  - brand_name
+
+driver: "http_json_records"
+change_gated: false
+use_http_last_modified: false
+event_time_sources:
+  - last_update_date
+entity_name_source: "company_name"
+entity_id_prefix: "CA_HC_PROD"
+
+natural_key_columns:
+  - drug_code
+snapshot_mode: "full_snapshot_diff"
+max_delete_pct: 0.25
+min_row_count: 30000
+
+columns:
+  - name: drug_code
+    arrow_type: int64
+    nullable: false
+    source: "drug_code"
+  - name: drug_identification_number
+    arrow_type: string
+    source: "drug_identification_number"
+  - name: brand_name
+    arrow_type: string
+    source: "brand_name"
+  - name: company_name
+    arrow_type: string
+    source: "company_name"
+  - name: class_name
+    arrow_type: string
+    source: "class_name"
+  - name: descriptor
+    arrow_type: string
+    source: "descriptor"
+  - name: number_of_ais
+    arrow_type: int64
+    source: "number_of_ais"
+  - name: ai_group_no
+    arrow_type: string
+    source: "ai_group_no"
+  - name: last_update_date
+    arrow_type: date32
+    source: "last_update_date"

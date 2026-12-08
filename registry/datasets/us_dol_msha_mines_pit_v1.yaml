@@ -1,0 +1,215 @@
+dataset_id: us_dol_msha_mines_pit_v1
+version: "1.0.0"
+title: "US DOL MSHA Active & Historical Mines Registry"
+short_label: "US MSHA Mines"
+description: "Weekly U.S. Mine Safety and Health Administration (MSHA) master registry of coal and metal/nonmetal mines tracking current operating status, controller/operator transfers, district codes, employment headcount, SIC classifications, and coordinates."
+vertical: "Mining & Industrials"
+region: "US"
+cadence: "weekly"
+d1_sync: false
+license_spdx_or_name: "Public Domain (17 USC 105)"
+source_url: "https://arlweb.msha.gov/OpenGovernmentData/DataSets/Mines.zip"
+overwrite_mechanic: "MSHA Mines.zip overwrites mine statuses, controller chains, operator assignments, and employee counts in place weekly without archiving prior snapshot states."
+entity_join_keys:
+  - mine_id
+  - current_operator_name
+  - current_controller_name
+  - current_mine_name
+
+driver: "zip_member_csv"
+zip_member_pattern: "Mines\\.txt$"
+change_gated: true
+use_http_last_modified: true
+encoding: "latin-1"
+delimiter: "|"
+strip_header_whitespace: true
+event_time_sources:
+  - CURRENT_STATUS_DT
+  - CURRENT_CONTROLLER_BEGIN_DT
+entity_name_source: "CURRENT_OPERATOR_NAME"
+entity_id_prefix: "US_MSHA"
+
+natural_key_columns:
+  - mine_id
+snapshot_mode: "full_snapshot_diff"
+drop_columns:
+  - DIRECTIONS_TO_MINE
+max_delete_pct: 0.25
+min_row_count: 50000
+
+columns:
+  - name: mine_id
+    arrow_type: string
+    nullable: false
+    source: "MINE_ID"
+  - name: current_mine_name
+    arrow_type: string
+    source: "CURRENT_MINE_NAME"
+  - name: coal_metal_ind
+    arrow_type: string
+    source: "COAL_METAL_IND"
+  - name: current_mine_type
+    arrow_type: string
+    source: "CURRENT_MINE_TYPE"
+  - name: current_mine_status
+    arrow_type: string
+    source: "CURRENT_MINE_STATUS"
+  - name: current_status_dt
+    arrow_type: date32
+    source: "CURRENT_STATUS_DT"
+  - name: current_controller_id
+    arrow_type: string
+    source: "CURRENT_CONTROLLER_ID"
+  - name: current_controller_name
+    arrow_type: string
+    source: "CURRENT_CONTROLLER_NAME"
+  - name: current_operator_id
+    arrow_type: string
+    source: "CURRENT_OPERATOR_ID"
+  - name: current_operator_name
+    arrow_type: string
+    source: "CURRENT_OPERATOR_NAME"
+  - name: state
+    arrow_type: string
+    source: "STATE"
+  - name: bom_state_cd
+    arrow_type: string
+    source: "BOM_STATE_CD"
+  - name: fips_cnty_cd
+    arrow_type: string
+    source: "FIPS_CNTY_CD"
+  - name: fips_cnty_nm
+    arrow_type: string
+    source: "FIPS_CNTY_NM"
+  - name: cong_dist_cd
+    arrow_type: string
+    source: "CONG_DIST_CD"
+  - name: company_type
+    arrow_type: string
+    source: "COMPANY_TYPE"
+  - name: current_controller_begin_dt
+    arrow_type: date32
+    source: "CURRENT_CONTROLLER_BEGIN_DT"
+  - name: district
+    arrow_type: string
+    source: "DISTRICT"
+  - name: office_cd
+    arrow_type: string
+    source: "OFFICE_CD"
+  - name: office_name
+    arrow_type: string
+    source: "OFFICE_NAME"
+  - name: assess_ctrl_no
+    arrow_type: string
+    source: "ASSESS_CTRL_NO"
+  - name: primary_sic_cd
+    arrow_type: string
+    source: "PRIMARY_SIC_CD"
+  - name: primary_sic
+    arrow_type: string
+    source: "PRIMARY_SIC"
+  - name: primary_sic_cd_1
+    arrow_type: string
+    source: "PRIMARY_SIC_CD_1"
+  - name: primary_sic_cd_sfx
+    arrow_type: string
+    source: "PRIMARY_SIC_CD_SFX"
+  - name: secondary_sic_cd
+    arrow_type: string
+    source: "SECONDARY_SIC_CD"
+  - name: secondary_sic
+    arrow_type: string
+    source: "SECONDARY_SIC"
+  - name: secondary_sic_cd_1
+    arrow_type: string
+    source: "SECONDARY_SIC_CD_1"
+  - name: secondary_sic_cd_sfx
+    arrow_type: string
+    source: "SECONDARY_SIC_CD_SFX"
+  - name: primary_canvass_cd
+    arrow_type: string
+    source: "PRIMARY_CANVASS_CD"
+  - name: primary_canvass
+    arrow_type: string
+    source: "PRIMARY_CANVASS"
+  - name: secondary_canvass_cd
+    arrow_type: string
+    source: "SECONDARY_CANVASS_CD"
+  - name: secondary_canvass
+    arrow_type: string
+    source: "SECONDARY_CANVASS"
+  - name: current_103i
+    arrow_type: string
+    source: "CURRENT_103I"
+  - name: current_103i_dt
+    arrow_type: date32
+    source: "CURRENT_103I_DT"
+  - name: portable_operation
+    arrow_type: string
+    source: "PORTABLE_OPERATION"
+  - name: portable_fips_st_cd
+    arrow_type: string
+    source: "PORTABLE_FIPS_ST_CD"
+  - name: days_per_week
+    arrow_type: int64
+    source: "DAYS_PER_WEEK"
+  - name: hours_per_shift
+    arrow_type: int64
+    source: "HOURS_PER_SHIFT"
+  - name: prod_shifts_per_day
+    arrow_type: int64
+    source: "PROD_SHIFTS_PER_DAY"
+  - name: maint_shifts_per_day
+    arrow_type: int64
+    source: "MAINT_SHIFTS_PER_DAY"
+  - name: no_employees
+    arrow_type: int64
+    source: "NO_EMPLOYEES"
+  - name: part48_training
+    arrow_type: string
+    source: "PART48_TRAINING"
+  - name: longitude
+    arrow_type: float64
+    source: "LONGITUDE"
+  - name: latitude
+    arrow_type: float64
+    source: "LATITUDE"
+  - name: avg_mine_height
+    arrow_type: int64
+    source: "AVG_MINE_HEIGHT"
+  - name: mine_gas_category_cd
+    arrow_type: string
+    source: "MINE_GAS_CATEGORY_CD"
+  - name: methane_liberation
+    arrow_type: int64
+    source: "METHANE_LIBERATION"
+  - name: no_producing_pits
+    arrow_type: int64
+    source: "NO_PRODUCING_PITS"
+  - name: no_nonproducing_pits
+    arrow_type: int64
+    source: "NO_NONPRODUCING_PITS"
+  - name: no_tailing_ponds
+    arrow_type: int64
+    source: "NO_TAILING_PONDS"
+  - name: pillar_recovery_used
+    arrow_type: string
+    source: "PILLAR_RECOVERY_USED"
+  - name: highwall_miner_used
+    arrow_type: string
+    source: "HIGHWALL_MINER_USED"
+  - name: multiple_pits
+    arrow_type: string
+    source: "MULTIPLE_PITS"
+  - name: miners_rep_ind
+    arrow_type: string
+    source: "MINERS_REP_IND"
+  - name: safety_committee_ind
+    arrow_type: string
+    source: "SAFETY_COMMITTEE_IND"
+  - name: miles_from_office
+    arrow_type: int64
+    source: "MILES_FROM_OFFICE"
+  - name: nearest_town
+    arrow_type: string
+    source: "NEAREST_TOWN"

@@ -1,0 +1,106 @@
+dataset_id: us_usaspending_contracts_pit_v1
+version: "1.0.0"
+title: "US Federal Contracts ($1M+ Awards & Modifications, USAspending)"
+short_label: "USASpending Federal Contracts"
+description: "Point-in-time U.S. federal prime contract awards and modifications ($1M+ value) from USAspending.gov with award IDs, recipient names, UEI identifiers, obligated dollar amounts, awarding agencies, performance dates, and modification timestamps."
+vertical: "Government & Procurement"
+region: "US"
+cadence: "daily"
+d1_sync: true
+cron_enabled: true
+license_spdx_or_name: "Public Domain (17 USC 105)"
+source_url: "https://api.usaspending.gov/api/v2/search/spending_by_award/"
+overwrite_mechanic: "USAspending.gov continuously updates federal contract ceiling amounts, end dates, and modification descriptions in place; this feed preserves every observed revision and modification timestamp."
+entity_join_keys:
+  - generated_internal_id
+  - award_id
+  - recipient_uei
+
+driver: "paginated_json_api"
+http_method: "POST"
+records_path: "results"
+pagination:
+  mode: "page_number"
+  limit_param: "limit"
+  page_param: "page"
+  page_size: 100
+  max_pages: 50
+  allow_max_pages_stop: true
+http_headers:
+  Content-Type: "application/json"
+  User-Agent: "BitemporalCatalog research@bitemporal.dev"
+http_json_body:
+  fields:
+    - "Award ID"
+    - "Recipient Name"
+    - "Recipient UEI"
+    - "Start Date"
+    - "End Date"
+    - "Award Amount"
+    - "Awarding Agency"
+    - "Awarding Sub Agency"
+    - "Contract Award Type"
+    - "Description"
+    - "Last Modified Date"
+    - "Base Obligation Date"
+  filters:
+    award_type_codes: ["A", "B", "C", "D"]
+    award_amounts: [{"lower_bound": 1000000}]
+    time_period: [{"start_date": "2024-10-01", "end_date": "2030-09-30"}]
+  sort: "Last Modified Date"
+  order: "desc"
+change_gated: false
+use_http_last_modified: false
+event_time_sources:
+  - "Last Modified Date"
+  - "Start Date"
+  - "Base Obligation Date"
+entity_name_source: "Recipient Name"
+entity_id_prefix: "US_USASPENDING"
+
+natural_key_columns:
+  - generated_internal_id
+snapshot_mode: "append_only"
+min_row_count: 1000
+
+columns:
+  - name: generated_internal_id
+    arrow_type: string
+    nullable: false
+    source: "generated_internal_id"
+  - name: award_id
+    arrow_type: string
+    source: "Award ID"
+  - name: recipient_name
+    arrow_type: string
+    source: "Recipient Name"
+  - name: recipient_uei
+    arrow_type: string
+    source: "Recipient UEI"
+  - name: award_amount
+    arrow_type: float64
+    source: "Award Amount"
+  - name: awarding_agency
+    arrow_type: string
+    source: "Awarding Agency"
+  - name: awarding_sub_agency
+    arrow_type: string
+    source: "Awarding Sub Agency"
+  - name: contract_award_type
+    arrow_type: string
+    source: "Contract Award Type"
+  - name: start_date
+    arrow_type: date32
+    source: "Start Date"
+  - name: end_date
+    arrow_type: date32
+    source: "End Date"
+  - name: base_obligation_date
+    arrow_type: date32
+    source: "Base Obligation Date"
+  - name: last_modified_date
+    arrow_type: timestamp_utc_ms
+    source: "Last Modified Date"
+  - name: description
+    arrow_type: string
+    source: "Description"

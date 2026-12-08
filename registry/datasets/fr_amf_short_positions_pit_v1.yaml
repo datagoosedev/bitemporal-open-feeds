@@ -1,0 +1,66 @@
+dataset_id: fr_amf_short_positions_pit_v1
+version: "1.0.0"
+title: "France AMF Public Net Short Positions"
+short_label: "France AMF Short Positions"
+description: "Daily Autorite des Marches Financiers (AMF) public net short position disclosures on French equities including position holder Legal Entity Identifier (LEI), ISIN, short ratio, and publication window under Licence Ouverte 2.0."
+vertical: "Capital Markets"
+region: "FR"
+cadence: "daily"
+license_spdx_or_name: "Etalab-2.0 (Licence Ouverte 2.0)"
+source_url: "https://www.data.gouv.fr/api/1/datasets/r/c2539d1c-8531-4937-9cba-3bd8e9786cc5"
+overwrite_mechanic: "AMF replaces its daily consolidated VAD CSV export on data.gouv.fr in place without retaining prior vintage snapshots of backdated corrections or publication end dates."
+entity_join_keys:
+  - isin
+  - holder_lei
+  - issuer_name
+
+driver: "http_csv"
+change_gated: true
+use_http_last_modified: true
+encoding: "utf-8-sig"
+delimiter: ";"
+strip_header_whitespace: true
+event_time_sources:
+  - Date de debut position
+  - Date de debut de publication position
+entity_name_source: "Emetteur / issuer"
+entity_id_prefix: "FR_AMF"
+
+natural_key_columns:
+  - holder_name
+  - isin
+  - position_date
+  - publication_start_date
+snapshot_mode: "full_snapshot_diff"
+max_delete_pct: 0.25
+min_row_count: 1000
+
+columns:
+  - name: holder_name
+    arrow_type: string
+    nullable: false
+    source: "Detenteur de la position courte nette"
+  - name: isin
+    arrow_type: string
+    nullable: false
+    source: "code ISIN"
+  - name: position_date
+    arrow_type: date32
+    nullable: false
+    source: "Date de debut position"
+  - name: publication_start_date
+    arrow_type: date32
+    nullable: false
+    source: "Date de debut de publication position"
+  - name: issuer_name
+    arrow_type: string
+    source: "Emetteur / issuer"
+  - name: short_ratio_pct
+    arrow_type: float64
+    source: "Ratio"
+  - name: holder_lei
+    arrow_type: string
+    source: "Legal Entity Identifier detenteur"
+  - name: publication_end_date
+    arrow_type: date32
+    source: "Date de fin de publication position"

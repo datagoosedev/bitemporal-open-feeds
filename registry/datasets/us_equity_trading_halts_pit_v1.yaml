@@ -1,0 +1,80 @@
+dataset_id: us_equity_trading_halts_pit_v1
+version: "1.0.0"
+title: "US Equity Intraday Trading Halts & Resumptions (NASDAQ Trader RSS)"
+short_label: "US Trading Halts"
+description: "Hourly append-only log of US equity trading halts and resumptions across NASDAQ, NYSE, and Arca from the official NASDAQ Trader tradehalts RSS feed, capturing halt reason codes (LUDP, T1, T12, M, H10), pause thresholds, and quote/trade resumption times."
+vertical: "Capital Markets & Short Interest"
+region: "US"
+cadence: "hourly"
+d1_sync: true
+cron_enabled: true
+license_spdx_or_name: "LicenseRef-Nasdaq-Trader-Public"
+source_url: "https://www.nasdaqtrader.com/rss.aspx?feed=tradehalts"
+overwrite_mechanic: "NASDAQ Trader tradehalts RSS serves a rolling intraday window of active and recently resumed halts without retaining historical archive feeds."
+entity_join_keys:
+  - issue_symbol
+  - issue_name
+  - reason_code
+
+driver: "xml_records"
+records_path: "channel/item"
+known_time_json_path: "channel/pubDate"
+drop_columns:
+  - description
+event_time_sources:
+  - pubDate
+entity_ticker_source: "IssueSymbol"
+entity_name_source: "IssueName"
+resolve_sec_entities: true
+entity_id_prefix: "US_HALT"
+
+natural_key_columns:
+  - halt_date
+  - halt_time
+  - issue_symbol
+  - reason_code
+snapshot_mode: "append_only"
+min_row_count: 0
+
+columns:
+  - name: halt_date
+    arrow_type: string
+    nullable: false
+    source: "HaltDate"
+  - name: halt_time
+    arrow_type: string
+    nullable: false
+    source: "HaltTime"
+  - name: issue_symbol
+    arrow_type: string
+    nullable: false
+    source: "IssueSymbol"
+  - name: issue_name
+    arrow_type: string
+    source: "IssueName"
+  - name: market
+    arrow_type: string
+    source: "Market"
+  - name: reason_code
+    arrow_type: string
+    nullable: false
+    source: "ReasonCode"
+  - name: pause_threshold_price
+    arrow_type: string
+    source: "PauseThresholdPrice"
+  - name: resumption_date
+    arrow_type: string
+    source: "ResumptionDate"
+  - name: resumption_quote_time
+    arrow_type: string
+    source: "ResumptionQuoteTime"
+  - name: resumption_trade_time
+    arrow_type: string
+    source: "ResumptionTradeTime"
+  - name: rss_pub_date
+    arrow_type: string
+    source: "pubDate"
+  - name: ingested_at_utc
+    arrow_type: timestamp_utc_ms
+    source: "$ingested_at_utc"
+    exclude_from_hash: true

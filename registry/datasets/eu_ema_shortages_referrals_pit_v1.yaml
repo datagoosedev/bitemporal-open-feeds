@@ -1,0 +1,109 @@
+dataset_id: eu_ema_shortages_referrals_pit_v1
+version: "1.0.0"
+title: "EMA Drug Shortages, Referrals & Post-Authorisation"
+short_label: "EU EMA Shortages & Referrals"
+description: "European Medicines Agency twice-daily JSON reports covering human medicine shortages, Article 30/31 safety referrals, and post-authorisation regulatory opinion updates stamped with report timestamps."
+vertical: "Healthcare & Pharma"
+region: "EU"
+cadence: "daily"
+license_spdx_or_name: "EMA Legal Notice"
+source_url: "https://www.ema.europa.eu/en/documents/report/shortages-output-json-report_en.json"
+overwrite_mechanic: "EMA public JSON reports overwrite shortage resolution dates, referral statuses, and post-authorisation opinions in place."
+entity_join_keys:
+  - marketing_holder
+  - active_substance_inn
+
+sources:
+  - name: shortages
+    url: "https://www.ema.europa.eu/en/documents/report/shortages-output-json-report_en.json"
+    records_path: "data"
+    known_time_json_path: "meta.timestamp"
+    min_rows: 50
+  - name: referrals
+    url: "https://www.ema.europa.eu/en/documents/report/referrals-output-json-report_en.json"
+    records_path: "data"
+    known_time_json_path: "meta.timestamp"
+    min_rows: 400
+  - name: post_authorisation
+    url: "https://www.ema.europa.eu/en/documents/report/medicines-output-post_authorisation_json-report_en.json"
+    records_path: "data"
+    known_time_json_path: "meta.timestamp"
+    min_rows: 100
+
+driver: "http_json_records"
+records_path: "data"
+known_time_json_path: "meta.timestamp"
+event_time_sources:
+  - last_updated_date
+  - first_published_date
+  - start_of_shortage_date
+  - procedure_start_date
+entity_name_source: "marketing_authorisation_developer_applicant_holder"
+entity_id_prefix: "EU_EMA"
+
+natural_key_columns:
+  - source_feed
+  - ema_product_number
+snapshot_mode: "full_snapshot_diff"
+max_delete_pct: 0.25
+min_row_count: 650
+
+columns:
+  - name: source_feed
+    arrow_type: string
+    nullable: false
+    source: "$source_feed"
+  - name: ema_product_number
+    arrow_type: string
+    nullable: false
+    source:
+      - ema_product_number
+      - reference_number
+      - shortage_url
+      - referral_url
+      - medicine_url
+      - medicine_affected
+      - referral_name
+  - name: category
+    arrow_type: string
+    source: "category"
+  - name: record_title
+    arrow_type: string
+    source:
+      - name_of_medicine
+      - medicine_affected
+      - referral_name
+  - name: active_substance_inn
+    arrow_type: string
+    source:
+      - active_substance
+      - international_non_proprietary_name_common_name
+      - international_non_proprietary_name_inn_or_common_name
+      - international_non_proprietary_name_inn_common_name
+  - name: marketing_holder
+    arrow_type: string
+    source: "marketing_authorisation_developer_applicant_holder"
+  - name: status
+    arrow_type: string
+    source:
+      - supply_shortage_status
+      - current_status
+      - post_authorisation_procedure_status
+  - name: therapeutic_area
+    arrow_type: string
+    source: "therapeutic_area_mesh"
+  - name: first_published_date
+    arrow_type: date32
+    source: "first_published_date"
+  - name: last_updated_date
+    arrow_type: date32
+    source: "last_updated_date"
+  - name: expected_resolution_date
+    arrow_type: date32
+    source: "expected_resolution_date"
+  - name: record_url
+    arrow_type: string
+    source:
+      - shortage_url
+      - referral_url
+      - medicine_url

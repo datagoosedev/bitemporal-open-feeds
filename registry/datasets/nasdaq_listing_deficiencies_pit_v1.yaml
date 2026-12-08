@@ -1,0 +1,59 @@
+dataset_id: nasdaq_listing_deficiencies_pit_v1
+version: "1.0.0"
+title: "NASDAQ Listed Deficiency & Financial Status Alerts (D/E/Q/G/H/J/K)"
+short_label: "NASDAQ Listing Deficiencies"
+description: "Daily NASDAQ Symbol Directory non-compliant issuers filtered from nasdaqlisted.txt where Financial Status indicates deficiency (D), delinquent filing (E), bankrupt (Q), deficient+delinquent (G/H/J), or combined distressed listing flags with SEC CIK linkage."
+vertical: "Capital Markets & Short Interest"
+region: "US"
+cadence: "daily"
+d1_sync: true
+cron_enabled: true
+license_spdx_or_name: "LicenseRef-Nasdaq-SymDir"
+source_url: "https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqlisted.txt"
+overwrite_mechanic: "NasdaqTrader nasdaqlisted.txt overwrites Financial Status codes every trading day without preserving historical deficiency entry/cure transitions."
+entity_join_keys:
+  - symbol
+  - security_name
+
+driver: "http_csv"
+delimiter: "|"
+row_filter_expr: "row['Financial Status'] in ('D', 'E', 'Q', 'G', 'H', 'J', 'K') and row['Test Issue'] == 'N'"
+entity_ticker_source: "Symbol"
+entity_name_source: "Security Name"
+resolve_sec_entities: true
+entity_id_prefix: "NSDQ_DEF"
+
+natural_key_columns:
+  - symbol
+snapshot_mode: "full_snapshot_diff"
+max_delete_pct: 0.40
+min_row_count: 20
+
+columns:
+  - name: symbol
+    arrow_type: string
+    nullable: false
+    source: "Symbol"
+  - name: security_name
+    arrow_type: string
+    source: "Security Name"
+  - name: market_category
+    arrow_type: string
+    source: "Market Category"
+  - name: financial_status
+    arrow_type: string
+    nullable: false
+    source: "Financial Status"
+  - name: round_lot_size
+    arrow_type: int64
+    source: "Round Lot Size"
+  - name: etf_flag
+    arrow_type: string
+    source: "ETF"
+  - name: nextshares_flag
+    arrow_type: string
+    source: "NextShares"
+  - name: ingested_at_utc
+    arrow_type: timestamp_utc_ms
+    source: "$ingested_at_utc"
+    exclude_from_hash: true

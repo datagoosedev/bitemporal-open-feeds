@@ -1,0 +1,109 @@
+dataset_id: de_bfarm_drug_shortages_pit_v1
+version: "1.0.0"
+title: "Germany BfArM PharmNet Medicine Supply Shortages Register"
+short_label: "Germany BfArM Shortages"
+description: "Daily German Federal Institute for Drugs and Medical Devices (BfArM) PharmNet-Bund supply shortage disclosures capturing PZN/ENR drug identifiers, hospital relevance, shortage start/end revisions, reasons, alternatives, and marketing authorization holders."
+vertical: "Healthcare & Pharma"
+region: "DE"
+cadence: "daily"
+d1_sync: true
+cron_enabled: true
+license_spdx_or_name: "LicenseRef-BfArM-PharmNet"
+source_url: "https://anwendungen.pharmnet-bund.de/lieferengpassmeldungen/public/csv"
+overwrite_mechanic: "BfArM PharmNet CSV overwrites active shortages, expected end dates, and resolved notifications daily in place with no archived revision log."
+entity_join_keys:
+  - pzn
+  - enr
+  - zulassungsinhaber
+
+driver: "http_csv"
+encoding: "cp1252"
+delimiter: ";"
+drop_columns:
+  - Telefon
+  - E-Mail
+event_time_sources:
+  - Datum der letzten Meldung
+  - Datum der Erstmeldung
+  - Beginn
+entity_name_source: "Zulassungsinhaber"
+resolve_sec_entities: true
+entity_id_prefix: "DE_BFARM"
+
+natural_key_columns:
+  - bearbeitungsnummer
+  - pzn
+snapshot_mode: "full_snapshot_diff"
+max_delete_pct: 0.35
+min_row_count: 100
+
+columns:
+  - name: bearbeitungsnummer
+    arrow_type: string
+    nullable: false
+    source: "Bearbeitungsnummer"
+  - name: pzn
+    arrow_type: string
+    nullable: false
+    source: "PZN"
+  - name: enr
+    arrow_type: string
+    source: "ENR"
+  - name: referenzierte_erstmeldung
+    arrow_type: string
+    source: "Referenzierte Erstmeldung"
+  - name: meldungsart
+    arrow_type: string
+    source: "Meldungsart"
+  - name: beginn_date
+    arrow_type: date32
+    source: "Beginn"
+  - name: ende_date
+    arrow_type: date32
+    source: "Ende"
+  - name: datum_der_letzten_meldung
+    arrow_type: date32
+    source: "Datum der letzten Meldung"
+  - name: datum_der_erstmeldung
+    arrow_type: date32
+    source: "Datum der Erstmeldung"
+  - name: arzneimittelbezeichnung
+    arrow_type: string
+    source: "Arzneimittlbezeichnung"
+  - name: atc_code
+    arrow_type: string
+    source: "Atc Code"
+  - name: wirkstoffe
+    arrow_type: string
+    source: "Wirkstoffe"
+  - name: krankenhausrelevant
+    arrow_type: string
+    source: "Krankenhausrelevant"
+  - name: zulassungsinhaber
+    arrow_type: string
+    source: "Zulassungsinhaber"
+  - name: art_des_grundes
+    arrow_type: string
+    source: "Art des Grundes"
+  - name: grund
+    arrow_type: string
+    source: "Grund"
+  - name: anmerkung_zum_grund
+    arrow_type: string
+    source: "Anm. zum Grund"
+  - name: alternativpraeparat
+    arrow_type: string
+    source: "Alternativpräparat"
+  - name: info_an_fachkreise
+    arrow_type: string
+    source: "Info an Fachkreise"
+  - name: darreichungsform
+    arrow_type: string
+    source: "Darreichungsform"
+  - name: klassifikation
+    arrow_type: string
+    source: "klassifikation"
+  - name: ingested_at_utc
+    arrow_type: timestamp_utc_ms
+    source: "$ingested_at_utc"
+    exclude_from_hash: true

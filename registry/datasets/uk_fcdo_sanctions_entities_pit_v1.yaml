@@ -1,0 +1,125 @@
+dataset_id: uk_fcdo_sanctions_entities_pit_v1
+version: "1.0.0"
+title: "UK FCDO Sanctions List (Entities & Ships)"
+short_label: "UK FCDO Sanctions"
+description: "Daily UK Foreign, Commonwealth and Development Office Sanctions List filtered strictly to non-individual Entity and Ship designations with personal DOB, passport, national ID, address, and contact columns dropped."
+vertical: "Sanctions & Export Controls"
+region: "GB"
+cadence: "daily"
+license_spdx_or_name: "OGL-UK-3.0"
+source_url: "https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.csv"
+overwrite_mechanic: "FCDO UK-Sanctions-List.csv overwrites active sanctions designations, delistings, and statements in place daily without retaining historical snapshots."
+entity_join_keys:
+  - entity_name
+  - ofsi_group_id
+  - imo_number
+
+driver: "http_csv"
+change_gated: true
+use_http_last_modified: true
+encoding: "utf-8-sig"
+delimiter: ","
+strip_header_whitespace: true
+skip_rows: 1
+event_time_sources:
+  - Last Updated
+  - Date Designated
+entity_name_source: "Name 6"
+entity_id_prefix: "UK_FCDO"
+
+natural_key_columns:
+  - unique_id
+snapshot_mode: "full_snapshot_diff"
+row_filter_expr: "row['Designation Type'] in ('Entity', 'Ship') and row['Name type'] in ('Primary Name', 'Primary name')"
+drop_columns:
+  - Name 1
+  - Name 2
+  - Name 3
+  - Name 4
+  - Name 5
+  - Title
+  - D.O.B
+  - Nationality(/ies)
+  - National Identifier number
+  - National Identifier additional information
+  - Passport number
+  - Passport additional information
+  - Position
+  - Gender
+  - Town of birth
+  - Country of birth
+  - Address Line 1
+  - Address Line 2
+  - Address Line 3
+  - Address Line 4
+  - Address Line 5
+  - Address Line 6
+  - Address Postal Code
+  - Address Country
+  - Phone number
+  - Email address
+max_delete_pct: 0.25
+min_row_count: 500
+
+columns:
+  - name: unique_id
+    arrow_type: string
+    nullable: false
+    source: "Unique ID"
+  - name: designation_type
+    arrow_type: string
+    source: "Designation Type"
+  - name: entity_name
+    arrow_type: string
+    source: "Name 6"
+  - name: regime_name
+    arrow_type: string
+    source: "Regime Name"
+  - name: ofsi_group_id
+    arrow_type: string
+    source: "OFSI Group ID"
+  - name: un_reference_number
+    arrow_type: string
+    source: "UN Reference Number"
+  - name: designation_source
+    arrow_type: string
+    source: "Designation source"
+  - name: sanctions_imposed
+    arrow_type: string
+    source: "Sanctions Imposed"
+  - name: date_designated
+    arrow_type: date32
+    source: "Date Designated"
+  - name: last_updated_date
+    arrow_type: date32
+    source: "Last Updated"
+  - name: type_of_entity
+    arrow_type: string
+    source: "Type of entity"
+  - name: business_registration_number
+    arrow_type: string
+    source: "Business registration number (s)"
+  - name: parent_company
+    arrow_type: string
+    source: "Parent company"
+  - name: subsidiaries
+    arrow_type: string
+    source: "Subsidiaries"
+  - name: imo_number
+    arrow_type: string
+    source: "IMO number"
+  - name: ship_type
+    arrow_type: string
+    source: "Type of ship"
+  - name: ship_flag
+    arrow_type: string
+    source: "Current believed flag of ship"
+  - name: ship_owner_operator
+    arrow_type: string
+    source: "Current owner/operator (s)"
+  - name: ship_year_built
+    arrow_type: string
+    source: "Year Built"
+  - name: website
+    arrow_type: string
+    source: "Website"

@@ -1,0 +1,85 @@
+dataset_id: us_cftc_cot_tff_pit_v1
+version: "1.0.0"
+title: "US CFTC Traders in Financial Futures (TFF) COT Positioning"
+short_label: "CFTC Financial Futures COT"
+description: "Weekly U.S. Commodity Futures Trading Commission (CFTC) Traders in Financial Futures (Futures Only) report tracking open interest and long/short/spread positioning across Dealer/Intermediary, Asset Manager/Institutional, and Leveraged Funds across S&P 500, Nasdaq, Treasury, FX, and crypto futures."
+vertical: "Capital Markets & Short Interest"
+region: "US"
+cadence: "weekly"
+d1_sync: false
+cron_enabled: true
+license_spdx_or_name: "Public Domain (17 USC 105)"
+source_url: "https://publicreporting.cftc.gov/resource/gpe5-46if.json?$select=cftc_contract_market_code,report_date_as_yyyy_mm_dd,market_and_exchange_names,contract_market_name,cftc_market_code,open_interest_all,dealer_positions_long_all,dealer_positions_short_all,dealer_positions_spread_all,asset_mgr_positions_long,asset_mgr_positions_short,asset_mgr_positions_spread,lev_money_positions_long,lev_money_positions_short,lev_money_positions_spread&$order=report_date_as_yyyy_mm_dd%20DESC"
+overwrite_mechanic: "CFTC revises prior weekly Traders in Financial Futures COT reports in place when reporting firms submit corrected Tuesday positioning filings."
+entity_join_keys:
+  - cftc_contract_market_code
+  - contract_market_name
+
+driver: "paginated_json_api"
+pagination:
+  mode: "offset_limit"
+  limit_param: "$limit"
+  offset_param: "$offset"
+  page_size: 20000
+  max_pages: 6
+change_gated: true
+use_http_last_modified: true
+event_time_sources:
+  - report_date_as_yyyy_mm_dd
+entity_name_source: "market_and_exchange_names"
+entity_id_prefix: "US_CFTC_TFF"
+
+natural_key_columns:
+  - cftc_contract_market_code
+  - report_date_as_yyyy_mm_dd
+snapshot_mode: "append_only"
+min_row_count: 5000
+
+columns:
+  - name: cftc_contract_market_code
+    arrow_type: string
+    nullable: false
+    source: "cftc_contract_market_code"
+  - name: report_date_as_yyyy_mm_dd
+    arrow_type: date32
+    nullable: false
+    source: "report_date_as_yyyy_mm_dd"
+  - name: market_and_exchange_names
+    arrow_type: string
+    source: "market_and_exchange_names"
+  - name: contract_market_name
+    arrow_type: string
+    source: "contract_market_name"
+  - name: cftc_market_code
+    arrow_type: string
+    source: "cftc_market_code"
+  - name: open_interest_all
+    arrow_type: int64
+    source: "open_interest_all"
+  - name: dealer_positions_long_all
+    arrow_type: int64
+    source: "dealer_positions_long_all"
+  - name: dealer_positions_short_all
+    arrow_type: int64
+    source: "dealer_positions_short_all"
+  - name: dealer_positions_spread_all
+    arrow_type: int64
+    source: "dealer_positions_spread_all"
+  - name: asset_mgr_positions_long
+    arrow_type: int64
+    source: "asset_mgr_positions_long"
+  - name: asset_mgr_positions_short
+    arrow_type: int64
+    source: "asset_mgr_positions_short"
+  - name: asset_mgr_positions_spread
+    arrow_type: int64
+    source: "asset_mgr_positions_spread"
+  - name: lev_money_positions_long
+    arrow_type: int64
+    source: "lev_money_positions_long"
+  - name: lev_money_positions_short
+    arrow_type: int64
+    source: "lev_money_positions_short"
+  - name: lev_money_positions_spread
+    arrow_type: int64
+    source: "lev_money_positions_spread"

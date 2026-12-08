@@ -1,0 +1,84 @@
+dataset_id: us_treasury_auctions_pit_v1
+version: "1.0.0"
+title: "US Treasury Securities Auction Results & Bid-to-Cover"
+short_label: "US Treasury Auctions"
+description: "Daily U.S. Department of the Treasury FiscalData auction results for Treasury Bills, Notes, Bonds, TIPS, and FRNs including CUSIP, security term, issue and maturity dates, high yield, bid-to-cover ratio, and accepted totals."
+vertical: "Macro & Sovereign Finance"
+region: "US"
+cadence: "daily"
+d1_sync: true
+cron_enabled: true
+license_spdx_or_name: "Public Domain (17 USC 105)"
+source_url: "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query?filter=total_accepted:gt:0&sort=-record_date"
+overwrite_mechanic: "Treasury FiscalData updates auction records in place as reopened tranches settle and final accepted totals or yield metrics are finalized."
+entity_join_keys:
+  - cusip
+  - security_term
+
+driver: "paginated_json_api"
+records_path: "data"
+pagination:
+  mode: "page_number"
+  limit_param: "page[size]"
+  page_param: "page[number]"
+  page_size: 5000
+  max_pages: 10
+change_gated: true
+use_http_last_modified: true
+event_time_sources:
+  - record_date
+  - issue_date
+entity_name_source: "security_term"
+entity_id_prefix: "US_TSY_AUCT"
+
+natural_key_columns:
+  - cusip
+  - issue_date
+snapshot_mode: "append_only"
+min_row_count: 1000
+
+columns:
+  - name: cusip
+    arrow_type: string
+    nullable: false
+    source: "cusip"
+  - name: issue_date
+    arrow_type: date32
+    nullable: false
+    source: "issue_date"
+  - name: record_date
+    arrow_type: date32
+    source: "record_date"
+  - name: maturity_date
+    arrow_type: date32
+    source: "maturity_date"
+  - name: security_type
+    arrow_type: string
+    source: "security_type"
+  - name: security_term
+    arrow_type: string
+    source: "security_term"
+  - name: high_yield
+    arrow_type: float64
+    source: "high_yield"
+  - name: bid_to_cover_ratio
+    arrow_type: float64
+    source: "bid_to_cover_ratio"
+  - name: total_accepted
+    arrow_type: int64
+    source: "total_accepted"
+  - name: total_tendered
+    arrow_type: int64
+    source: "total_tendered"
+  - name: price_per100
+    arrow_type: float64
+    source: "price_per100"
+  - name: direct_bidder_accepted
+    arrow_type: int64
+    source: "direct_bidder_accepted"
+  - name: indirect_bidder_accepted
+    arrow_type: int64
+    source: "indirect_bidder_accepted"
+  - name: primary_dealer_accepted
+    arrow_type: int64
+    source: "primary_dealer_accepted"

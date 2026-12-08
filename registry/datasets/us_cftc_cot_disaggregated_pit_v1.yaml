@@ -1,0 +1,88 @@
+dataset_id: us_cftc_cot_disaggregated_pit_v1
+version: "1.0.0"
+title: "US CFTC Disaggregated Commitments of Traders (COT) Futures Positioning"
+short_label: "US CFTC COT Disaggregated"
+description: "Weekly U.S. Commodity Futures Trading Commission (CFTC) Disaggregated Commitments of Traders (Futures Only) report tracking open interest and long/short positioning across Producer/Merchant, Swap Dealers, and Managed Money across energy, metals, agriculture, and financial futures."
+vertical: "Capital Markets & Short Interest"
+region: "US"
+cadence: "weekly"
+d1_sync: false
+cron_enabled: true
+license_spdx_or_name: "Public Domain (17 USC 105)"
+source_url: "https://publicreporting.cftc.gov/resource/72hh-3qpy.json?$select=cftc_contract_market_code,report_date_as_yyyy_mm_dd,market_and_exchange_names,commodity_name,contract_market_name,cftc_market_code,open_interest_all,prod_merc_positions_long,prod_merc_positions_short,swap_positions_long_all,swap__positions_short_all,m_money_positions_long_all,m_money_positions_short_all,m_money_positions_spread,nonrept_positions_long_all,nonrept_positions_short_all&$order=report_date_as_yyyy_mm_dd%20DESC"
+overwrite_mechanic: "CFTC revises prior weekly COT reports in place when reporting firms submit corrected Tuesday positioning filings."
+entity_join_keys:
+  - cftc_contract_market_code
+  - commodity_name
+
+driver: "paginated_json_api"
+pagination:
+  mode: "offset_limit"
+  limit_param: "$limit"
+  offset_param: "$offset"
+  page_size: 20000
+  max_pages: 12
+change_gated: true
+use_http_last_modified: true
+event_time_sources:
+  - report_date_as_yyyy_mm_dd
+entity_name_source: "market_and_exchange_names"
+entity_id_prefix: "US_CFTC_COT"
+
+natural_key_columns:
+  - cftc_contract_market_code
+  - report_date_as_yyyy_mm_dd
+snapshot_mode: "append_only"
+min_row_count: 5000
+
+columns:
+  - name: cftc_contract_market_code
+    arrow_type: string
+    nullable: false
+    source: "cftc_contract_market_code"
+  - name: report_date_as_yyyy_mm_dd
+    arrow_type: date32
+    nullable: false
+    source: "report_date_as_yyyy_mm_dd"
+  - name: market_and_exchange_names
+    arrow_type: string
+    source: "market_and_exchange_names"
+  - name: commodity_name
+    arrow_type: string
+    source: "commodity_name"
+  - name: contract_market_name
+    arrow_type: string
+    source: "contract_market_name"
+  - name: cftc_market_code
+    arrow_type: string
+    source: "cftc_market_code"
+  - name: open_interest_all
+    arrow_type: int64
+    source: "open_interest_all"
+  - name: prod_merc_positions_long
+    arrow_type: int64
+    source: "prod_merc_positions_long"
+  - name: prod_merc_positions_short
+    arrow_type: int64
+    source: "prod_merc_positions_short"
+  - name: swap_positions_long_all
+    arrow_type: int64
+    source: "swap_positions_long_all"
+  - name: swap_positions_short_all
+    arrow_type: int64
+    source: "swap__positions_short_all"
+  - name: m_money_positions_long_all
+    arrow_type: int64
+    source: "m_money_positions_long_all"
+  - name: m_money_positions_short_all
+    arrow_type: int64
+    source: "m_money_positions_short_all"
+  - name: m_money_positions_spread_all
+    arrow_type: int64
+    source: "m_money_positions_spread"
+  - name: nonrept_positions_long_all
+    arrow_type: int64
+    source: "nonrept_positions_long_all"
+  - name: nonrept_positions_short_all
+    arrow_type: int64
+    source: "nonrept_positions_short_all"

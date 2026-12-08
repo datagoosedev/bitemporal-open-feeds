@@ -1,0 +1,78 @@
+dataset_id: uk_neso_embedded_capacity_pit_v1
+version: "1.0.0"
+title: "UK NESO Embedded Capacity Register"
+short_label: "UK NESO Embedded Capacity"
+description: "Great Britain National Energy System Operator (NESO) CKAN Embedded Capacity Register tracking distribution-connected generation and energy storage capacity, host TOs, connection sites, gate assignments, and effective dates under OGL-UK-3.0."
+vertical: "Energy & Utilities"
+region: "UK"
+cadence: "monthly"
+license_spdx_or_name: "OGL-UK-3.0"
+source_url: "https://api.neso.energy/api/3/action/package_show?id=embedded-register"
+overwrite_mechanic: "NESO replaces the monthly Embedded Capacity Register CSV resource on CKAN without retaining revision diffs of capacity increases, effective dates, or scoping-to-connected transitions."
+entity_join_keys:
+  - customer_name
+  - project_number
+  - connection_site
+
+driver: "ckan_datastore"
+ckan_api_base: "https://api.neso.energy"
+ckan_package_id: "embedded-register"
+ckan_prefer_csv: true
+encoding: "utf-8-sig"
+change_gated: true
+use_http_last_modified: true
+event_time_sources:
+  - MW Effective From
+entity_name_source: "Customer Name"
+entity_id_prefix: "UK_NESO_ECR"
+
+natural_key_columns:
+  - project_number
+snapshot_mode: "full_snapshot_diff"
+max_delete_pct: 0.25
+min_row_count: 200
+
+columns:
+  - name: project_number
+    arrow_type: string
+    nullable: false
+    source: "Project Number"
+  - name: project_id
+    arrow_type: string
+    source: "Project ID"
+  - name: project_name
+    arrow_type: string
+    source: "Project Name"
+  - name: customer_name
+    arrow_type: string
+    source: "Customer Name"
+  - name: connection_site
+    arrow_type: string
+    source: "Connection Site"
+  - name: stage
+    arrow_type: string
+    source: "Stage"
+  - name: mw_connected
+    arrow_type: float64
+    source: "MW Connected"
+  - name: mw_increase_decrease
+    arrow_type: float64
+    source: "MW Increase / Decrease"
+  - name: cumulative_total_capacity_mw
+    arrow_type: float64
+    source: "Cumulative Total Capacity (MW)"
+  - name: mw_effective_from
+    arrow_type: date32
+    source: "MW Effective From"
+  - name: project_status
+    arrow_type: string
+    source: "Project Status"
+  - name: host_to
+    arrow_type: string
+    source: "HOST TO"
+  - name: plant_type
+    arrow_type: string
+    source: "Plant Type"
+  - name: gate
+    arrow_type: string
+    source: "Gate"

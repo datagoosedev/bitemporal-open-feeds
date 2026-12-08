@@ -1,0 +1,70 @@
+dataset_id: us_sec_sc13g_ownership_pit_v1
+version: "1.0.0"
+title: "US SEC Schedule 13G & 13G/A Passive Beneficial Ownership Filings"
+short_label: "SEC Schedule 13G Ownership"
+description: "Point-in-time U.S. SEC EDGAR Schedule 13G and 13G/A passive >5% institutional beneficial ownership disclosures with accession numbers, filing dates, issuer and holder CIKs, display names, and SIC classifications."
+vertical: "SEC Filings"
+region: "US"
+cadence: "hourly"
+d1_sync: true
+cron_enabled: true
+license_spdx_or_name: "Public Domain (17 USC 105)"
+source_url: "https://efts.sec.gov/LATEST/search-index?forms=SCHEDULE%2013G"
+overwrite_mechanic: "Institutional holders file Schedule 13G/A amendments revising >5% passive stakes; this feed preserves each immutable filing accession and observation timestamp."
+entity_join_keys:
+  - accession_number
+  - ciks
+
+driver: "paginated_json_api"
+records_path: "hits.hits"
+pagination:
+  mode: "offset_limit"
+  limit_param: "size"
+  offset_param: "from"
+  page_size: 100
+  max_pages: 30
+  allow_max_pages_stop: true
+http_headers:
+  User-Agent: "BitemporalCatalog research@bitemporal.dev"
+change_gated: false
+use_http_last_modified: false
+event_time_sources:
+  - _source.file_date
+entity_name_source: "_source.display_names"
+entity_id_prefix: "US_SEC_13G"
+
+natural_key_columns:
+  - accession_number
+snapshot_mode: "append_only"
+min_row_count: 50
+
+columns:
+  - name: accession_number
+    arrow_type: string
+    nullable: false
+    source: "_source.adsh"
+  - name: form_type
+    arrow_type: string
+    source: "_source.form"
+  - name: file_date
+    arrow_type: date32
+    nullable: false
+    source: "_source.file_date"
+  - name: ciks
+    arrow_type: string
+    source: "_source.ciks"
+  - name: display_names
+    arrow_type: string
+    source: "_source.display_names"
+  - name: sics
+    arrow_type: string
+    source: "_source.sics"
+  - name: inc_states
+    arrow_type: string
+    source: "_source.inc_states"
+  - name: biz_locations
+    arrow_type: string
+    source: "_source.biz_locations"
+  - name: file_num
+    arrow_type: string
+    source: "_source.file_num"

@@ -1,0 +1,67 @@
+dataset_id: us_sec_form144_sales_pit_v1
+version: "1.0.0"
+title: "US SEC Form 144 Planned Restricted Stock Sales"
+short_label: "SEC Form 144 Insider Sales"
+description: "Point-in-time U.S. SEC EDGAR Form 144 electronic notices of proposed sale of restricted and control securities by corporate insiders and affiliates, providing an early signal ahead of Form 4 execution filings."
+vertical: "SEC Filings"
+region: "US"
+cadence: "hourly"
+d1_sync: true
+cron_enabled: true
+license_spdx_or_name: "Public Domain (17 USC 105)"
+source_url: "https://efts.sec.gov/LATEST/search-index?forms=144"
+overwrite_mechanic: "Insiders file Form 144 and 144/A notices of proposed stock sales ahead of market execution; append-only ingestion preserves every notice and amendment timestamp."
+entity_join_keys:
+  - accession_number
+  - ciks
+
+driver: "paginated_json_api"
+records_path: "hits.hits"
+pagination:
+  mode: "offset_limit"
+  limit_param: "size"
+  offset_param: "from"
+  page_size: 100
+  max_pages: 30
+  allow_max_pages_stop: true
+http_headers:
+  User-Agent: "BitemporalCatalog research@bitemporal.dev"
+change_gated: false
+use_http_last_modified: false
+event_time_sources:
+  - _source.file_date
+entity_name_source: "_source.display_names"
+entity_id_prefix: "US_SEC_144"
+
+natural_key_columns:
+  - accession_number
+snapshot_mode: "append_only"
+min_row_count: 50
+
+columns:
+  - name: accession_number
+    arrow_type: string
+    nullable: false
+    source: "_source.adsh"
+  - name: form_type
+    arrow_type: string
+    source: "_source.form"
+  - name: file_date
+    arrow_type: date32
+    nullable: false
+    source: "_source.file_date"
+  - name: ciks
+    arrow_type: string
+    source: "_source.ciks"
+  - name: display_names
+    arrow_type: string
+    source: "_source.display_names"
+  - name: sics
+    arrow_type: string
+    source: "_source.sics"
+  - name: biz_locations
+    arrow_type: string
+    source: "_source.biz_locations"
+  - name: file_num
+    arrow_type: string
+    source: "_source.file_num"

@@ -1,0 +1,639 @@
+{
+  "$defs": {
+    "DeclarativeColumnSpec": {
+      "additionalProperties": false,
+      "description": "Typed column projection from raw upstream records to Silver Parquet schema.",
+      "properties": {
+        "arrow_type": {
+          "enum": [
+            "string",
+            "int32",
+            "int64",
+            "float32",
+            "float64",
+            "bool",
+            "date32",
+            "timestamp_utc_ms"
+          ],
+          "title": "Arrow Type",
+          "type": "string"
+        },
+        "exclude_from_hash": {
+          "default": false,
+          "title": "Exclude From Hash",
+          "type": "boolean"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "nullable": {
+          "default": true,
+          "title": "Nullable",
+          "type": "boolean"
+        },
+        "required_on_active": {
+          "default": false,
+          "title": "Required On Active",
+          "type": "boolean"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source"
+        }
+      },
+      "required": [
+        "name",
+        "arrow_type"
+      ],
+      "title": "DeclarativeColumnSpec",
+      "type": "object"
+    },
+    "PaginationSpec": {
+      "additionalProperties": false,
+      "description": "Pagination parameters for paginated_json_api driver.",
+      "properties": {
+        "allow_max_pages_stop": {
+          "default": false,
+          "title": "Allow Max Pages Stop",
+          "type": "boolean"
+        },
+        "cursor_param": {
+          "default": "cursor",
+          "title": "Cursor Param",
+          "type": "string"
+        },
+        "limit_param": {
+          "default": "limit",
+          "title": "Limit Param",
+          "type": "string"
+        },
+        "max_pages": {
+          "default": 100,
+          "maximum": 10000,
+          "minimum": 1,
+          "title": "Max Pages",
+          "type": "integer"
+        },
+        "mode": {
+          "default": "offset_limit",
+          "enum": [
+            "offset_limit",
+            "page_number",
+            "cursor"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "next_cursor_path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Next Cursor Path"
+        },
+        "offset_param": {
+          "default": "offset",
+          "title": "Offset Param",
+          "type": "string"
+        },
+        "page_param": {
+          "default": "page",
+          "title": "Page Param",
+          "type": "string"
+        },
+        "page_size": {
+          "default": 1000,
+          "maximum": 50000,
+          "minimum": 1,
+          "title": "Page Size",
+          "type": "integer"
+        }
+      },
+      "title": "PaginationSpec",
+      "type": "object"
+    },
+    "SubSourceSpec": {
+      "additionalProperties": false,
+      "description": "Named upstream feed source within a multi-endpoint declarative dataset.",
+      "properties": {
+        "http_json_body": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Http Json Body"
+        },
+        "http_method": {
+          "anyOf": [
+            {
+              "enum": [
+                "GET",
+                "POST"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Http Method"
+        },
+        "known_time_json_path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Known Time Json Path"
+        },
+        "min_rows": {
+          "default": 1,
+          "minimum": 1,
+          "title": "Min Rows",
+          "type": "integer"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "records_dict_values": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Records Dict Values"
+        },
+        "records_path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Records Path"
+        },
+        "url": {
+          "minLength": 1,
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "url"
+      ],
+      "title": "SubSourceSpec",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Strict validated YAML specification for a declarative dataset.",
+  "properties": {
+    "cadence": {
+      "enum": [
+        "hourly",
+        "daily",
+        "weekly",
+        "monthly"
+      ],
+      "title": "Cadence",
+      "type": "string"
+    },
+    "change_gated": {
+      "default": false,
+      "title": "Change Gated",
+      "type": "boolean"
+    },
+    "ckan_api_base": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Ckan Api Base"
+    },
+    "ckan_package_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Ckan Package Id"
+    },
+    "ckan_prefer_csv": {
+      "default": false,
+      "title": "Ckan Prefer Csv",
+      "type": "boolean"
+    },
+    "ckan_resource_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Ckan Resource Id"
+    },
+    "columns": {
+      "items": {
+        "$ref": "#/$defs/DeclarativeColumnSpec"
+      },
+      "minItems": 1,
+      "title": "Columns",
+      "type": "array"
+    },
+    "cron_enabled": {
+      "default": true,
+      "title": "Cron Enabled",
+      "type": "boolean"
+    },
+    "csv_headers": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Csv Headers",
+      "type": "array"
+    },
+    "d1_sync": {
+      "default": true,
+      "title": "D1 Sync",
+      "type": "boolean"
+    },
+    "dataset_id": {
+      "title": "Dataset Id",
+      "type": "string"
+    },
+    "delimiter": {
+      "default": ",",
+      "maxLength": 1,
+      "minLength": 1,
+      "title": "Delimiter",
+      "type": "string"
+    },
+    "description": {
+      "minLength": 10,
+      "title": "Description",
+      "type": "string"
+    },
+    "drift_ignore_columns": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Drift Ignore Columns",
+      "type": "array"
+    },
+    "driver": {
+      "enum": [
+        "http_csv",
+        "http_json_records",
+        "zip_member_csv",
+        "zip_member_json",
+        "xml_records",
+        "ckan_datastore",
+        "paginated_json_api",
+        "legacy_python"
+      ],
+      "title": "Driver",
+      "type": "string"
+    },
+    "drop_columns": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Drop Columns",
+      "type": "array"
+    },
+    "encoding": {
+      "default": "utf-8-sig",
+      "title": "Encoding",
+      "type": "string"
+    },
+    "entity_id_prefix": {
+      "default": "ENT",
+      "title": "Entity Id Prefix",
+      "type": "string"
+    },
+    "entity_join_keys": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Entity Join Keys",
+      "type": "array"
+    },
+    "entity_name_source": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Entity Name Source"
+    },
+    "entity_ticker_source": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Entity Ticker Source"
+    },
+    "event_time_sources": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Event Time Sources",
+      "type": "array"
+    },
+    "explode_path": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Explode Path"
+    },
+    "http_headers": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Http Headers",
+      "type": "object"
+    },
+    "http_json_body": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Http Json Body"
+    },
+    "http_method": {
+      "default": "GET",
+      "enum": [
+        "GET",
+        "POST"
+      ],
+      "title": "Http Method",
+      "type": "string"
+    },
+    "known_time_json_path": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Known Time Json Path"
+    },
+    "license_spdx_or_name": {
+      "minLength": 2,
+      "title": "License Spdx Or Name",
+      "type": "string"
+    },
+    "max_delete_pct": {
+      "default": 0.25,
+      "exclusiveMinimum": 0.0,
+      "maximum": 1.0,
+      "title": "Max Delete Pct",
+      "type": "number"
+    },
+    "min_row_count": {
+      "default": 1,
+      "minimum": 0,
+      "title": "Min Row Count",
+      "type": "integer"
+    },
+    "natural_key_columns": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Natural Key Columns",
+      "type": "array"
+    },
+    "overwrite_mechanic": {
+      "minLength": 5,
+      "title": "Overwrite Mechanic",
+      "type": "string"
+    },
+    "pagination": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PaginationSpec"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "records_dict_values": {
+      "default": false,
+      "title": "Records Dict Values",
+      "type": "boolean"
+    },
+    "records_path": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Records Path"
+    },
+    "region": {
+      "minLength": 2,
+      "title": "Region",
+      "type": "string"
+    },
+    "resolve_sec_entities": {
+      "default": false,
+      "title": "Resolve Sec Entities",
+      "type": "boolean"
+    },
+    "row_filter_expr": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Row Filter Expr"
+    },
+    "short_label": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Short Label"
+    },
+    "skip_rows": {
+      "default": 0,
+      "maximum": 100,
+      "minimum": 0,
+      "title": "Skip Rows",
+      "type": "integer"
+    },
+    "snapshot_mode": {
+      "enum": [
+        "full_snapshot_diff",
+        "append_only"
+      ],
+      "title": "Snapshot Mode",
+      "type": "string"
+    },
+    "source_url": {
+      "minLength": 1,
+      "title": "Source Url",
+      "type": "string"
+    },
+    "sources": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/SubSourceSpec"
+      },
+      "title": "Sources",
+      "type": "array"
+    },
+    "strip_header_whitespace": {
+      "default": true,
+      "title": "Strip Header Whitespace",
+      "type": "boolean"
+    },
+    "title": {
+      "minLength": 3,
+      "title": "Title",
+      "type": "string"
+    },
+    "use_http_last_modified": {
+      "default": false,
+      "title": "Use Http Last Modified",
+      "type": "boolean"
+    },
+    "version": {
+      "default": "1.0.0",
+      "title": "Version",
+      "type": "string"
+    },
+    "vertical": {
+      "minLength": 2,
+      "title": "Vertical",
+      "type": "string"
+    },
+    "zip_member_pattern": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Zip Member Pattern"
+    }
+  },
+  "required": [
+    "dataset_id",
+    "title",
+    "description",
+    "vertical",
+    "region",
+    "cadence",
+    "license_spdx_or_name",
+    "source_url",
+    "overwrite_mechanic",
+    "driver",
+    "natural_key_columns",
+    "snapshot_mode",
+    "columns"
+  ],
+  "title": "DeclarativeDatasetSpec",
+  "type": "object"
+}

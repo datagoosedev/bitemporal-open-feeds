@@ -1,0 +1,92 @@
+dataset_id: tx_tabc_credit_delinquent_pit_v1
+version: "1.0.0"
+title: "Texas TABC Alcohol Credit Law Delinquent Retailers"
+short_label: "TX TABC Credit Delinquent"
+description: "Semi-monthly Texas Alcoholic Beverage Commission (TABC) Credit Law Delinquent List of alcohol retail permit holders barred from wholesale credit purchases across Texas counties, tracking effective dates, delivery windows, and cure-driven removals."
+vertical: "Alcohol & Regulatory"
+region: "US"
+cadence: "daily"
+d1_sync: false
+cron_enabled: false
+license_spdx_or_name: "Public Domain (Texas Government Code)"
+source_url: "https://data.texas.gov/resource/ix8u-msb9.json?$limit=50000"
+overwrite_mechanic: "Texas TABC overwrites its Socrata Delinquent List every semi-monthly cycle, removing retailers as soon as wholesale invoices are cured without keeping prior default lists."
+entity_join_keys:
+  - corporate_name
+  - clp
+  - trade_name
+
+driver: "http_json_records"
+change_gated: true
+use_http_last_modified: true
+event_time_sources:
+  - lastupdated
+  - effectivedate
+  - deliverydateend
+entity_name_source: "corporatename"
+entity_id_prefix: "US_TX_TABC"
+
+natural_key_columns:
+  - clp
+snapshot_mode: "full_snapshot_diff"
+drop_columns:
+  - id
+max_delete_pct: 0.85
+min_row_count: 25
+
+columns:
+  - name: clp
+    arrow_type: string
+    nullable: false
+    source: "clp"
+  - name: related_clp
+    arrow_type: string
+    source: "relatedclp"
+  - name: list_number
+    arrow_type: string
+    source: "listnumber"
+  - name: trade_name
+    arrow_type: string
+    source: "tradename"
+  - name: corporate_name
+    arrow_type: string
+    source: "corporatename"
+  - name: street_address
+    arrow_type: string
+    source: "streetaddress"
+  - name: city
+    arrow_type: string
+    source: "city"
+  - name: state
+    arrow_type: string
+    source: "state"
+  - name: zip
+    arrow_type: string
+    source: "zip"
+  - name: county
+    arrow_type: string
+    source: "county"
+  - name: type_aims
+    arrow_type: string
+    source: "type_aims"
+  - name: lic_number_aims
+    arrow_type: string
+    source: "licnumber_aims"
+  - name: type_aims_related
+    arrow_type: string
+    source: "type_aims_related"
+  - name: lic_number_aims_related
+    arrow_type: string
+    source: "licnumber_aims_related"
+  - name: effective_date
+    arrow_type: date32
+    source: "effectivedate"
+  - name: delivery_date_begin
+    arrow_type: date32
+    source: "deliverydatebegin"
+  - name: delivery_date_end
+    arrow_type: date32
+    source: "deliverydateend"
+  - name: last_updated
+    arrow_type: date32
+    source: "lastupdated"

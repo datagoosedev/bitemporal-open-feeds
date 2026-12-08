@@ -1,0 +1,69 @@
+dataset_id: ch_swissmedic_packages_pit_v1
+version: "1.0.0"
+title: "Swissmedic Authorized Medicinal Packages & Discontinuations"
+short_label: "Swissmedic Packages"
+description: "Daily Swissmedic Open Government Data (OGD.zip / OGD-Packungen.XML) package-level table tracking authorized pack sizes, narcotics codes, revocation/renunciation dates, and marketing status under CC BY 4.0."
+vertical: "Healthcare & Pharma"
+region: "CH"
+cadence: "daily"
+d1_sync: false
+license_spdx_or_name: "CC-BY-4.0"
+source_url: "https://ogd.swissmedic.cloud/ogd-arzneimittel/Daten/OGD.zip"
+overwrite_mechanic: "Swissmedic overwrites OGD-Packungen.XML inside OGD.zip daily without retaining historical snapshots of package revocations, renunciations, or dispensation category flips."
+entity_join_keys:
+  - zulassungsnummer
+  - packungscode
+
+driver: "xml_records"
+zip_member_pattern: "OGD-Packungen\\.XML$"
+change_gated: true
+use_http_last_modified: true
+event_time_sources:
+  - WIDERRUF_VERZICHT_DATUM
+entity_id_prefix: "CH_SWISSMEDIC_PKG"
+
+natural_key_columns:
+  - zulassungsnummer
+  - sequenznummer
+  - packungscode
+snapshot_mode: "full_snapshot_diff"
+max_delete_pct: 0.25
+min_row_count: 10000
+
+columns:
+  - name: zulassungsnummer
+    arrow_type: string
+    nullable: false
+    source: "ZULASSUNGSNUMMER"
+  - name: sequenznummer
+    arrow_type: string
+    nullable: false
+    source: "SEQUENZNUMMER"
+  - name: packungscode
+    arrow_type: string
+    nullable: false
+    source: "PACKUNGSCODE"
+  - name: zulassungsstatus
+    arrow_type: string
+    source: "ZULASSUNGSSTATUS"
+  - name: packungsgroesse
+    arrow_type: string
+    source: "PACKUNGSGROESSE"
+  - name: packungseinheit
+    arrow_type: string
+    source: "PACKUNGSEINHEIT"
+  - name: packungstyp
+    arrow_type: string
+    source: "PACKUNGSTYP"
+  - name: abgabekategorie
+    arrow_type: string
+    source: "ABGABEKATEGORIE"
+  - name: btm_code
+    arrow_type: string
+    source: "BTM_CODE"
+  - name: widerruf_verzicht_datum
+    arrow_type: date32
+    source: "WIDERRUF_VERZICHT_DATUM"
+  - name: bemerkung_freitext
+    arrow_type: string
+    source: "BEMERKUNG_FREITEXT"

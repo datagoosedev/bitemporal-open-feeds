@@ -1,0 +1,57 @@
+dataset_id: no_finanstilsynet_ssr_pit_v1
+version: "1.0.0"
+title: "Norway Finanstilsynet Short Sale Register (SSR)"
+short_label: "Norway Short Sale Register"
+description: "Daily Financial Supervisory Authority of Norway (Finanstilsynet) short sale disclosures exploded per ISIN and event date across public activePositions arrays under NLOD 2.0."
+vertical: "Capital Markets"
+region: "NO"
+cadence: "daily"
+license_spdx_or_name: "NLOD-2.0"
+source_url: "https://ssr.finanstilsynet.no/api/v2/instruments"
+overwrite_mechanic: "Finanstilsynet v2/instruments serves only current active/historical arrays; backdated edits or deletions require symmetric array diffing."
+entity_join_keys:
+  - isin
+  - issuer_name
+
+driver: "http_json_records"
+explode_path: "events"
+event_time_sources:
+  - date
+entity_name_source: "issuerName"
+entity_id_prefix: "NO_SSR"
+
+natural_key_columns:
+  - isin
+  - event_date
+snapshot_mode: "full_snapshot_diff"
+max_delete_pct: 0.25
+min_row_count: 1000
+
+columns:
+  - name: isin
+    arrow_type: string
+    nullable: false
+    source: "isin"
+  - name: event_date
+    arrow_type: date32
+    nullable: false
+    source: "date"
+  - name: issuer_name
+    arrow_type: string
+    source: "issuerName"
+  - name: short_percent
+    arrow_type: float64
+    source: "shortPercent"
+  - name: shares
+    arrow_type: int64
+    source: "shares"
+  - name: active_positions_count
+    arrow_type: int32
+    source: "len:activePositions"
+  - name: active_positions_json
+    arrow_type: string
+    source: "json:activePositions"
+  - name: ingested_at_utc
+    arrow_type: timestamp_utc_ms
+    source: "$ingested_at_utc"
+    exclude_from_hash: true

@@ -1,0 +1,85 @@
+dataset_id: ch_swissmedic_preparations_pit_v1
+version: "1.0.0"
+title: "Swissmedic Authorized Human & Veterinary Medicinal Preparations"
+short_label: "Swissmedic Preparations"
+description: "Daily Swissmedic Open Government Data (OGD.zip / OGD-Praeparate.XML) registry of authorized human and veterinary medicinal products tracking authorization numbers, ATC codes, dosage forms, and authorization holders under CC BY 4.0."
+vertical: "Healthcare & Pharma"
+region: "CH"
+cadence: "daily"
+d1_sync: false
+license_spdx_or_name: "CC-BY-4.0"
+source_url: "https://ogd.swissmedic.cloud/ogd-arzneimittel/Daten/OGD.zip"
+overwrite_mechanic: "Swissmedic overwrites OGD.zip XML exports daily in place without publishing historical snapshots of withdrawn, expired, or amended medicinal product preparations."
+entity_join_keys:
+  - zulassungsnummer
+  - praeparatename
+  - atc_code
+
+driver: "xml_records"
+zip_member_pattern: "OGD-Praeparate\\.XML$"
+change_gated: true
+use_http_last_modified: true
+event_time_sources:
+  - ERSTZULASSUNGSDATUM
+entity_name_source: "PRAEPARATENAME"
+entity_id_prefix: "CH_SWISSMEDIC"
+
+natural_key_columns:
+  - zulassungsnummer
+snapshot_mode: "full_snapshot_diff"
+max_delete_pct: 0.25
+min_row_count: 3000
+
+columns:
+  - name: zulassungsnummer
+    arrow_type: string
+    nullable: false
+    source: "ZULASSUNGSNUMMER"
+  - name: praeparatename
+    arrow_type: string
+    source: "PRAEPARATENAME"
+  - name: verwendung
+    arrow_type: string
+    source: "VERWENDUNG"
+  - name: arzneiform
+    arrow_type: string
+    source: "ARZNEIFORM"
+  - name: atc_code
+    arrow_type: string
+    source: "ATC_CODE"
+  - name: heilmittel_code
+    arrow_type: string
+    source: "HEILMITTEL_CODE"
+  - name: zulassungsstatus
+    arrow_type: string
+    source: "ZULASSUNGSSTATUS"
+  - name: zulassungskategorie
+    arrow_type: string
+    source: "ZULASSUNGSKATEGORIE"
+  - name: zulassungsinhaberin_id
+    arrow_type: string
+    source: "ZULASSUNGSINHABERIN"
+  - name: erstzulassungsdatum
+    arrow_type: date32
+    source: "ERSTZULASSUNGSDATUM"
+  - name: ablaufdatum_raw
+    arrow_type: string
+    source: "ABLAUFDATUM"
+  - name: basis_zulassungsnummer
+    arrow_type: string
+    source: "BASIS_ZULASSUNGSNUMMER"
+  - name: abgabekategorie
+    arrow_type: string
+    source: "ABGABEKATEGORIE"
+  - name: it_nummer
+    arrow_type: string
+    source: "IT_NUMMER"
+  - name: anwendungsgebiet
+    arrow_type: string
+    source: "ANWENDUNGSGEBIET"
+  - name: chargenfreigabe_pflicht
+    arrow_type: string
+    source: "CHARGENFREIGABE_PFLICHT"
+  - name: einzeleinfuhr_bewillig_pflicht
+    arrow_type: string
+    source: "EINZELEINFUHR_BEWILLIG_PFLICHT"

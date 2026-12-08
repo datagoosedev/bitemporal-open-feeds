@@ -1,0 +1,67 @@
+dataset_id: us_sec_formd_offerings_pit_v1
+version: "1.0.0"
+title: "US SEC Form D Private Placement & Startup Fundraising Filings"
+short_label: "SEC Form D Private Offerings"
+description: "Point-in-time U.S. SEC EDGAR Form D and Form D/A Regulation D private placement filings tracking startup, venture capital, and private fund raises with accession numbers, filing dates, issuer CIKs, display names, and locations."
+vertical: "SEC Filings"
+region: "US"
+cadence: "hourly"
+d1_sync: true
+cron_enabled: true
+license_spdx_or_name: "Public Domain (17 USC 105)"
+source_url: "https://efts.sec.gov/LATEST/search-index?forms=D"
+overwrite_mechanic: "Issuers file Form D/A amendments as private fundraising rounds expand or close; this feed preserves each immutable filing accession and observation timestamp."
+entity_join_keys:
+  - accession_number
+  - ciks
+
+driver: "paginated_json_api"
+records_path: "hits.hits"
+pagination:
+  mode: "offset_limit"
+  limit_param: "size"
+  offset_param: "from"
+  page_size: 100
+  max_pages: 30
+  allow_max_pages_stop: true
+http_headers:
+  User-Agent: "BitemporalCatalog research@bitemporal.dev"
+change_gated: false
+use_http_last_modified: false
+event_time_sources:
+  - _source.file_date
+entity_name_source: "_source.display_names"
+entity_id_prefix: "US_SEC_FORMD"
+
+natural_key_columns:
+  - accession_number
+snapshot_mode: "append_only"
+min_row_count: 50
+
+columns:
+  - name: accession_number
+    arrow_type: string
+    nullable: false
+    source: "_source.adsh"
+  - name: form_type
+    arrow_type: string
+    source: "_source.form"
+  - name: file_date
+    arrow_type: date32
+    nullable: false
+    source: "_source.file_date"
+  - name: ciks
+    arrow_type: string
+    source: "_source.ciks"
+  - name: display_names
+    arrow_type: string
+    source: "_source.display_names"
+  - name: inc_states
+    arrow_type: string
+    source: "_source.inc_states"
+  - name: biz_locations
+    arrow_type: string
+    source: "_source.biz_locations"
+  - name: file_num
+    arrow_type: string
+    source: "_source.file_num"

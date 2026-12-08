@@ -1,0 +1,127 @@
+dataset_id: ai_provider_status_degradation_pit_v1
+version: "1.0.0"
+title: "Frontier AI & Inference Provider Component Status & Degradation Log"
+short_label: "AI Provider Status"
+description: "Hourly multi-provider component status and degradation log across 10 major AI labs and GPU inference clouds (OpenAI, Anthropic, Fireworks, Groq, Cohere, Mistral, Cursor, Baseten, Cerebras, Lambda) via Statuspage v2 summary feeds."
+vertical: "AI & Cloud Compute"
+region: "Global"
+cadence: "hourly"
+d1_sync: true
+cron_enabled: true
+license_spdx_or_name: "LicenseRef-Vendor-Status-Terms"
+source_url: "https://status.openai.com/api/v2/summary.json"
+overwrite_mechanic: "Statuspage v2 summary.json overwrites live component status flags (operational, degraded_performance, partial_outage, major_outage) continuously in place across incidents."
+entity_join_keys:
+  - provider_slug
+  - component_id
+
+sources:
+  - name: openai
+    url: "https://status.openai.com/api/v2/summary.json"
+    records_path: "components"
+    known_time_json_path: "page.updated_at"
+    min_rows: 1
+  - name: anthropic
+    url: "https://status.anthropic.com/api/v2/summary.json"
+    records_path: "components"
+    known_time_json_path: "page.updated_at"
+    min_rows: 1
+  - name: fireworks
+    url: "https://status.fireworks.ai/api/v2/summary.json"
+    records_path: "components"
+    known_time_json_path: "page.updated_at"
+    min_rows: 1
+  - name: groq
+    url: "https://groqstatus.com/api/v2/summary.json"
+    records_path: "components"
+    known_time_json_path: "page.updated_at"
+    min_rows: 1
+  - name: cohere
+    url: "https://status.cohere.com/api/v2/summary.json"
+    records_path: "components"
+    known_time_json_path: "page.updated_at"
+    min_rows: 1
+  - name: mistral
+    url: "https://status.mistral.ai/api/v2/summary.json"
+    records_path: "components"
+    known_time_json_path: "page.updated_at"
+    min_rows: 1
+  - name: cursor
+    url: "https://status.cursor.com/api/v2/summary.json"
+    records_path: "components"
+    known_time_json_path: "page.updated_at"
+    min_rows: 1
+  - name: baseten
+    url: "https://status.baseten.co/api/v2/summary.json"
+    records_path: "components"
+    known_time_json_path: "page.updated_at"
+    min_rows: 1
+  - name: cerebras
+    url: "https://status.cerebras.ai/api/v2/summary.json"
+    records_path: "components"
+    known_time_json_path: "page.updated_at"
+    min_rows: 1
+  - name: lambda
+    url: "https://status.lambdalabs.com/api/v2/summary.json"
+    records_path: "components"
+    known_time_json_path: "page.updated_at"
+    min_rows: 1
+
+driver: "http_json_records"
+records_path: "components"
+known_time_json_path: "page.updated_at"
+event_time_sources:
+  - updated_at
+entity_name_source: "$source_feed"
+resolve_sec_entities: true
+entity_id_prefix: "AI_STATUS"
+
+natural_key_columns:
+  - provider_slug
+  - component_id
+snapshot_mode: "full_snapshot_diff"
+max_delete_pct: 0.35
+min_row_count: 25
+drift_ignore_columns:
+  - only_show_if_degraded
+  - showcase
+
+columns:
+  - name: provider_slug
+    arrow_type: string
+    nullable: false
+    source: "$source_feed"
+  - name: component_id
+    arrow_type: string
+    nullable: false
+    source: "id"
+  - name: component_name
+    arrow_type: string
+    nullable: false
+    source: "name"
+  - name: status
+    arrow_type: string
+    nullable: false
+    source: "status"
+  - name: description
+    arrow_type: string
+    source: "description"
+  - name: group_id
+    arrow_type: string
+    source: "group_id"
+  - name: only_show_if_degraded
+    arrow_type: bool
+    source: "only_show_if_degraded"
+  - name: position
+    arrow_type: int64
+    source: "position"
+  - name: showcase
+    arrow_type: bool
+    source: "showcase"
+  - name: component_updated_at
+    arrow_type: timestamp_utc_ms
+    source: "updated_at"
+  - name: ingested_at_utc
+    arrow_type: timestamp_utc_ms
+    source: "$ingested_at_utc"
+    exclude_from_hash: true

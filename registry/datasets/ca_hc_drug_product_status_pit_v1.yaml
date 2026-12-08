@@ -1,0 +1,52 @@
+dataset_id: ca_hc_drug_product_status_pit_v1
+version: "1.0.0"
+title: "Health Canada Drug Product Database Status History"
+short_label: "Canada Drug Product Status"
+description: "Daily Health Canada Drug Product Database (DPD) regulatory status feed covering Approved, Marketed, Dormant, Cancelled, and Restricted Access drug codes with history, original market, and expiration dates under Open Government Licence - Canada."
+vertical: "Healthcare & Pharma"
+region: "CA"
+cadence: "daily"
+d1_sync: false
+license_spdx_or_name: "OGL-Canada-2.0"
+source_url: "https://health-products.canada.ca/api/drug/status/?lang=en&type=json"
+overwrite_mechanic: "Health Canada DPD status API overwrites a drug code's active regulatory status and expiration fields in place without emitting HTTP Last-Modified headers or historical status vintages."
+entity_join_keys:
+  - drug_code
+
+driver: "http_json_records"
+change_gated: false
+use_http_last_modified: false
+event_time_sources:
+  - history_date
+  - original_market_date
+entity_id_prefix: "CA_HC"
+
+natural_key_columns:
+  - drug_code
+snapshot_mode: "full_snapshot_diff"
+max_delete_pct: 0.25
+min_row_count: 30000
+
+columns:
+  - name: drug_code
+    arrow_type: int64
+    nullable: false
+    source: "drug_code"
+  - name: status
+    arrow_type: string
+    source: "status"
+  - name: external_status_code
+    arrow_type: int64
+    source: "external_status_code"
+  - name: history_date
+    arrow_type: date32
+    source: "history_date"
+  - name: original_market_date
+    arrow_type: date32
+    source: "original_market_date"
+  - name: expiration_date
+    arrow_type: date32
+    source: "expiration_date"
+  - name: lot_number
+    arrow_type: string
+    source: "lot_number"

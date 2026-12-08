@@ -1,0 +1,80 @@
+dataset_id: us_nyfed_reference_rates_pit_v1
+version: "1.0.0"
+title: "NY Fed Benchmark Reference Rates (SOFR, EFFR, OBFR, TGCR & BGCR)"
+short_label: "NY Fed SOFR & EFFR Rates"
+description: "Daily Federal Reserve Bank of New York official benchmark overnight rates (SOFR, SOFRAI, EFFR, OBFR, TGCR, BGCR) from April 2018 onward including rate percentiles, dollar volumes in billions, FOMC target ranges, 30/90/180-day SOFR averages, and revision flags."
+vertical: "Macro & Sovereign Finance"
+region: "US"
+cadence: "daily"
+d1_sync: true
+cron_enabled: true
+license_spdx_or_name: "Public Domain (Federal Reserve Bank of New York Markets Data)"
+source_url: "https://markets.newyorkfed.org/api/rates/all/search.json?startDate=2018-04-01"
+overwrite_mechanic: "NY Fed revises published SOFR/EFFR/OBFR benchmark rates in place with revisionIndicator when late repo or fed-funds trade reports arrive."
+entity_join_keys:
+  - rate_type
+  - effective_date
+
+driver: "http_json_records"
+records_path: "refRates"
+change_gated: true
+use_http_last_modified: true
+event_time_sources:
+  - effectiveDate
+entity_name_source: "type"
+entity_id_prefix: "US_NYFED_RATE"
+
+natural_key_columns:
+  - rate_type
+  - effective_date
+snapshot_mode: "append_only"
+min_row_count: 5000
+
+columns:
+  - name: rate_type
+    arrow_type: string
+    nullable: false
+    source: "type"
+  - name: effective_date
+    arrow_type: date32
+    nullable: false
+    source: "effectiveDate"
+  - name: percent_rate
+    arrow_type: float64
+    source: "percentRate"
+  - name: volume_in_billions
+    arrow_type: float64
+    source: "volumeInBillions"
+  - name: target_rate_from
+    arrow_type: float64
+    source: "targetRateFrom"
+  - name: target_rate_to
+    arrow_type: float64
+    source: "targetRateTo"
+  - name: percent_percentile_1
+    arrow_type: float64
+    source: "percentPercentile1"
+  - name: percent_percentile_25
+    arrow_type: float64
+    source: "percentPercentile25"
+  - name: percent_percentile_75
+    arrow_type: float64
+    source: "percentPercentile75"
+  - name: percent_percentile_99
+    arrow_type: float64
+    source: "percentPercentile99"
+  - name: average_30day
+    arrow_type: float64
+    source: "average30day"
+  - name: average_90day
+    arrow_type: float64
+    source: "average90day"
+  - name: average_180day
+    arrow_type: float64
+    source: "average180day"
+  - name: sofr_index
+    arrow_type: float64
+    source: "index"
+  - name: revision_indicator
+    arrow_type: string
+    source: "revisionIndicator"

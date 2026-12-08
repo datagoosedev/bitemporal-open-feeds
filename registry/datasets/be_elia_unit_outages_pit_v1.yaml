@@ -1,0 +1,85 @@
+dataset_id: be_elia_unit_outages_pit_v1
+version: "1.0.0"
+title: "Belgium Elia Power Generation & BESS Unit Unavailabilities (ods202)"
+short_label: "Belgium Elia Unit Outages"
+description: "Daily Elia Open Data REMIT/ENTSO-E production and BESS unit unavailability revisions (ods202) tracking unit EIC codes, technical Pmax MW, available power MW during outage, outage status flips, and last updated timestamps."
+vertical: "Energy & Utilities"
+region: "BE"
+cadence: "daily"
+license_spdx_or_name: "Elia Open Data Licence"
+source_url: "https://opendata.elia.be/api/explore/v2.1/catalog/datasets/ods202/exports/json"
+overwrite_mechanic: "Elia ods202 mutates outage status flags, available MW revisions, and dismissal records continuously as generation and BESS assets update outage schedules."
+entity_join_keys:
+  - production_unit_name
+  - uniteic
+  - mrid
+
+driver: "http_json_records"
+change_gated: false
+use_http_last_modified: false
+event_time_sources:
+  - lastupdated
+  - startdatetime
+entity_name_source: "productionunitname"
+entity_id_prefix: "BE_ELIA"
+
+natural_key_columns:
+  - mrid
+  - version
+  - uniteic
+  - start_datetime
+  - start_outage_ts_time
+  - outage_status
+snapshot_mode: "full_snapshot_diff"
+max_delete_pct: 0.40
+min_row_count: 2000
+
+columns:
+  - name: mrid
+    arrow_type: string
+    nullable: false
+    source: "mrid"
+  - name: version
+    arrow_type: int64
+    nullable: false
+    source: "version"
+  - name: uniteic
+    arrow_type: string
+    nullable: false
+    source: "uniteic"
+  - name: production_unit_name
+    arrow_type: string
+    source: "productionunitname"
+  - name: outage_type
+    arrow_type: string
+    source: "type"
+  - name: outage_status
+    arrow_type: string
+    nullable: false
+    source: "outagestatus"
+  - name: technical_pmax_mw
+    arrow_type: float64
+    source: "technicalpmax"
+  - name: available_power_mw
+    arrow_type: float64
+    source: "availablepowerduringoutage"
+  - name: outage_reason
+    arrow_type: string
+    source: "outagereason"
+  - name: start_datetime
+    arrow_type: timestamp_utc_ms
+    nullable: false
+    source: "startdatetime"
+  - name: end_datetime
+    arrow_type: timestamp_utc_ms
+    source: "enddatetime"
+  - name: start_outage_ts_time
+    arrow_type: timestamp_utc_ms
+    nullable: false
+    source: "startoutagetstime"
+  - name: end_outage_ts_time
+    arrow_type: timestamp_utc_ms
+    source: "endoutagetstime"
+  - name: last_updated
+    arrow_type: timestamp_utc_ms
+    source: "lastupdated"

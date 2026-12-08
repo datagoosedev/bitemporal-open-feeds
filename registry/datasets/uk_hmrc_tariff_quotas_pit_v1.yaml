@@ -1,0 +1,90 @@
+dataset_id: uk_hmrc_tariff_quotas_pit_v1
+version: "1.0.0"
+title: "UK HMRC Trade Tariff Quotas & Balance Definitions"
+short_label: "UK HMRC Tariff Quotas"
+description: "Daily UK Online Trade Tariff API feed of import tariff-rate quota definitions, initial volumes, remaining balances, exhaustion statuses, and validity/suspension windows under Open Government Licence v3.0."
+vertical: "Trade & Customs"
+region: "UK"
+cadence: "daily"
+d1_sync: false
+cron_enabled: false
+license_spdx_or_name: "OGL-UK-3.0"
+source_url: "https://www.trade-tariff.service.gov.uk/api/v2/quotas/search.json"
+overwrite_mechanic: "UK Trade Tariff Quota search API overwrites remaining quota balances, Open/Exhausted status flags, and last allocation dates in place without daily balance history."
+entity_join_keys:
+  - quota_order_number_id
+  - quota_definition_sid
+
+driver: "paginated_json_api"
+records_path: "data"
+pagination:
+  mode: "page_number"
+  limit_param: "per_page"
+  page_param: "page"
+  page_size: 5
+  max_pages: 250
+change_gated: false
+use_http_last_modified: false
+event_time_sources:
+  - attributes.validity_start_date
+  - attributes.last_allocation_date
+entity_id_prefix: "UK_HMRC_QUOTA"
+
+natural_key_columns:
+  - quota_definition_sid
+snapshot_mode: "full_snapshot_diff"
+drop_columns:
+  - relationships
+max_delete_pct: 0.95
+min_row_count: 100
+
+columns:
+  - name: quota_definition_sid
+    arrow_type: int64
+    nullable: false
+    source: "attributes.quota_definition_sid"
+  - name: quota_order_number_id
+    arrow_type: string
+    source: "attributes.quota_order_number_id"
+  - name: status
+    arrow_type: string
+    source: "attributes.status"
+  - name: initial_volume
+    arrow_type: float64
+    source: "attributes.initial_volume"
+  - name: balance
+    arrow_type: float64
+    source: "attributes.balance"
+  - name: measurement_unit
+    arrow_type: string
+    source: "attributes.measurement_unit"
+  - name: monetary_unit
+    arrow_type: string
+    source: "attributes.monetary_unit"
+  - name: measurement_unit_qualifier
+    arrow_type: string
+    source: "attributes.measurement_unit_qualifier"
+  - name: description
+    arrow_type: string
+    source: "attributes.description"
+  - name: validity_start_date
+    arrow_type: date32
+    source: "attributes.validity_start_date"
+  - name: validity_end_date
+    arrow_type: date32
+    source: "attributes.validity_end_date"
+  - name: last_allocation_date
+    arrow_type: date32
+    source: "attributes.last_allocation_date"
+  - name: suspension_period_start_date
+    arrow_type: date32
+    source: "attributes.suspension_period_start_date"
+  - name: suspension_period_end_date
+    arrow_type: date32
+    source: "attributes.suspension_period_end_date"
+  - name: blocking_period_start_date
+    arrow_type: date32
+    source: "attributes.blocking_period_start_date"
+  - name: blocking_period_end_date
+    arrow_type: date32
+    source: "attributes.blocking_period_end_date"

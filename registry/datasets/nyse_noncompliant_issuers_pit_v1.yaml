@@ -1,0 +1,76 @@
+dataset_id: nyse_noncompliant_issuers_pit_v1
+version: "1.0.0"
+title: "NYSE Noncompliant & Delinquent Listed Issuers Register"
+short_label: "NYSE Noncompliant Issuers"
+description: "Daily NYSE Regulation noncompliant issuers feed exploded per saved deficiency indicator, tracking Section 802.01B market-cap, Section 802.01C below-$1 bid price, and .LF late SEC filer notices with notification dates and SEC CIK resolution."
+vertical: "Capital Markets & Short Interest"
+region: "US"
+cadence: "daily"
+d1_sync: true
+cron_enabled: true
+license_spdx_or_name: "LicenseRef-ICE-NYSE-Regulatory"
+source_url: "https://www.nyse.com/api/regulatory/noncompliant-issuers"
+overwrite_mechanic: "NYSE overwrites its active noncompliant issuers JSON endpoint whenever issuers cure deficiencies, receive extensions, or are delisted."
+entity_join_keys:
+  - affected_symbols
+  - issuer_name
+
+driver: "http_json_records"
+records_path: "results"
+explode_path: "savedIndicators"
+drop_columns:
+  - symbolUrlList
+event_time_sources:
+  - formattedNotificationDate
+  - formattedLateFilerEndDate
+entity_ticker_source: "affectedSymbols"
+entity_name_source: "issuerName"
+resolve_sec_entities: true
+entity_id_prefix: "NYSE_NC"
+
+natural_key_columns:
+  - affected_symbols
+  - indicator_type
+  - deficiency_text
+snapshot_mode: "full_snapshot_diff"
+max_delete_pct: 0.50
+min_row_count: 5
+
+columns:
+  - name: affected_symbols
+    arrow_type: string
+    nullable: false
+    source: "affectedSymbols"
+  - name: issuer_name
+    arrow_type: string
+    source: "issuerName"
+  - name: market
+    arrow_type: string
+    source: "market"
+  - name: indicator_type
+    arrow_type: string
+    nullable: false
+    source: "indicatorType"
+  - name: deficiency_text
+    arrow_type: string
+    nullable: false
+    source: "deficiencyText"
+  - name: custom_deficiency_text
+    arrow_type: string
+    source: "customDeficiencyText"
+  - name: notification_date
+    arrow_type: date32
+    source: "formattedNotificationDate"
+  - name: late_filer_end_date
+    arrow_type: date32
+    source: "formattedLateFilerEndDate"
+  - name: late_filer_form_specific
+    arrow_type: string
+    source: "lateFilerFormSpecific"
+  - name: late_filer_period_desc
+    arrow_type: string
+    source: "lateFilerPeriodOrYearEnding"
+  - name: ingested_at_utc
+    arrow_type: timestamp_utc_ms
+    source: "$ingested_at_utc"
+    exclude_from_hash: true

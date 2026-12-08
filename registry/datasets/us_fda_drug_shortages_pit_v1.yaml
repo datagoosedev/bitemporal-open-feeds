@@ -1,0 +1,82 @@
+dataset_id: us_fda_drug_shortages_pit_v1
+version: "1.0.0"
+title: "US openFDA Package-NDC Shortages & Therapeutic Classes"
+short_label: "openFDA NDC Shortages"
+description: "Daily paginated U.S. openFDA /drug/shortages package-NDC snapshot preserving unmerged dosage forms, therapeutic categories, availability statuses, and discontinuation dates."
+vertical: "Healthcare & Pharma"
+region: "US"
+cadence: "daily"
+license_spdx_or_name: "CC0-1.0 (openFDA Public Domain)"
+source_url: "https://api.fda.gov/drug/shortages.json"
+overwrite_mechanic: "openFDA /drug/shortages.json overwrites package shortage status, update types, and discontinuation dates in place without retaining prior API revisions."
+entity_join_keys:
+  - company_name
+  - application_number
+  - package_ndc
+
+driver: "paginated_json_api"
+change_gated: false
+records_path: "results"
+known_time_json_path: "meta.last_updated"
+pagination:
+  mode: "offset_limit"
+  limit_param: "limit"
+  offset_param: "skip"
+  page_size: 997
+  max_pages: 50
+event_time_sources:
+  - update_date
+  - initial_posting_date
+entity_name_source: "company_name"
+entity_id_prefix: "US_OPENFDA"
+
+natural_key_columns:
+  - package_ndc
+snapshot_mode: "full_snapshot_diff"
+max_delete_pct: 0.25
+min_row_count: 500
+
+columns:
+  - name: package_ndc
+    arrow_type: string
+    nullable: false
+    source: "package_ndc"
+  - name: generic_name
+    arrow_type: string
+    source: "generic_name"
+  - name: shortage_status
+    arrow_type: string
+    source: "status"
+  - name: update_type
+    arrow_type: string
+    source: "update_type"
+  - name: company_name
+    arrow_type: string
+    source: "company_name"
+  - name: brand_name
+    arrow_type: string
+    source: "openfda.brand_name"
+  - name: application_number
+    arrow_type: string
+    source: "openfda.application_number"
+  - name: therapeutic_category
+    arrow_type: string
+    source: "therapeutic_category"
+  - name: presentation
+    arrow_type: string
+    source: "presentation"
+  - name: related_info
+    arrow_type: string
+    source: "related_info"
+  - name: route
+    arrow_type: string
+    source: "openfda.route"
+  - name: initial_posting_date
+    arrow_type: date32
+    source: "initial_posting_date"
+  - name: update_date
+    arrow_type: date32
+    source: "update_date"
+  - name: discontinued_date
+    arrow_type: date32
+    source: "discontinued_date"

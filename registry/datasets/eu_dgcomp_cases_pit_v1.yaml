@@ -1,0 +1,79 @@
+dataset_id: eu_dgcomp_cases_pit_v1
+version: "1.0.0"
+title: "EC DG COMP Mergers, Foreign Subsidies & DMA Cases"
+short_label: "EU DG COMP Cases"
+description: "European Commission Directorate-General for Competition bulk case records across Mergers (M), Foreign Subsidies Regulation (FS), and Digital Markets Act (DMA) tracks with adoption and deadline timestamps."
+vertical: "Competition & M&A"
+region: "EU"
+cadence: "daily"
+license_spdx_or_name: "CC-BY-4.0 (Commission Decision 2011/833/EU)"
+source_url: "https://compcases-open-data-portal-files-prod.s3.eu-west-1.amazonaws.com/case-data-M.json"
+overwrite_mechanic: "DG COMP daily S3 JSON exports mutate case status, deadlines, and decision arrays in place without historical snapshots."
+entity_join_keys:
+  - case_title
+
+sources:
+  - name: M
+    url: "https://compcases-open-data-portal-files-prod.s3.eu-west-1.amazonaws.com/case-data-M.json"
+    records_dict_values: true
+    min_rows: 8000
+  - name: FS
+    url: "https://compcases-open-data-portal-files-prod.s3.eu-west-1.amazonaws.com/case-data-FS.json"
+    records_dict_values: true
+    min_rows: 50
+  - name: DMA
+    url: "https://compcases-open-data-portal-files-prod.s3.eu-west-1.amazonaws.com/case-data-DMA.json"
+    records_dict_values: true
+    min_rows: 15
+
+driver: "http_json_records"
+records_dict_values: true
+change_gated: true
+use_http_last_modified: true
+event_time_sources:
+  - metadata.caseLastDecisionDate
+  - metadata.caseNotificationDate
+entity_name_source: "metadata.caseTitle"
+entity_id_prefix: "EU_DGCOMP"
+
+natural_key_columns:
+  - caseNumber
+snapshot_mode: "full_snapshot_diff"
+max_delete_pct: 0.25
+min_row_count: 8500
+
+columns:
+  - name: caseNumber
+    arrow_type: string
+    nullable: false
+    source:
+      - metadata.caseNumber
+      - $dict_key
+      - metadata.metadataReference
+  - name: source_feed
+    arrow_type: string
+    source: "$source_feed"
+  - name: case_instrument
+    arrow_type: string
+    source: "metadata.caseInstrument"
+  - name: case_title
+    arrow_type: string
+    source: "metadata.caseTitle"
+  - name: case_type
+    arrow_type: string
+    source: "metadata.caseType"
+  - name: notification_date
+    arrow_type: date32
+    source: "metadata.caseNotificationDate"
+  - name: deadline_date
+    arrow_type: date32
+    source: "metadata.caseDeadlineDate"
+  - name: last_decision_date
+    arrow_type: date32
+    source: "metadata.caseLastDecisionDate"
+  - name: sectors
+    arrow_type: string
+    source: "metadata.caseSectors"
+  - name: decision_count
+    arrow_type: int32
+    source: "len:decisions"

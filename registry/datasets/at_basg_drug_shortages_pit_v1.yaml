@@ -1,0 +1,113 @@
+dataset_id: at_basg_drug_shortages_pit_v1
+version: "1.1.0"
+title: "Austria BASG Medicine Shortages & Parallel Export Bans"
+short_label: "Austria BASG Shortages"
+description: "Daily Austrian Federal Office for Safety in Health Care (BASG) VEASP XML feed of medicine shortages and distribution restrictions including explicit Parallelexportverbot (parallel export ban) flags, PZN codes, expected resupply dates, and active ingredients."
+vertical: "Healthcare & Pharma"
+region: "AT"
+cadence: "daily"
+license_spdx_or_name: "BASG Nutzungshinweise"
+source_url: "https://webservices.basg.gv.at/medicineshortage/export/v1/download"
+overwrite_mechanic: "BASG overwrites VertriebseinschraenkungenASP.xml in place between 00:00 and 04:00 CET daily without retaining prior shortage resupply dates or parallel export ban flip history."
+entity_join_keys:
+  - mah_holder
+  - package_id
+  - atc_codes
+
+driver: "xml_records"
+records_path: "Packungen/Packung"
+known_time_json_path: "Meta.@producedOn"
+change_gated: false
+use_http_last_modified: false
+event_time_sources:
+  - Datum_letzte_Aenderung
+  - Beginn_Vertriebseinschraenkung
+  - Datum_Meldung
+entity_name_source: "Zulassungsinhaber"
+entity_id_prefix: "AT_BASG"
+
+natural_key_columns:
+  - package_id
+  - product_name
+  - package_description
+snapshot_mode: "full_snapshot_diff"
+drop_columns:
+  - Zulassungsinhaber_Tel
+max_delete_pct: 0.35
+min_row_count: 200
+
+columns:
+  - name: package_id
+    arrow_type: string
+    nullable: false
+    source:
+      - PZN
+      - Zulassungsnummer
+  - name: pzn
+    arrow_type: string
+    source: "PZN"
+  - name: zulassungsnummer
+    arrow_type: string
+    source: "Zulassungsnummer"
+  - name: product_name
+    arrow_type: string
+    nullable: false
+    source: "Bezeichnung_Arzneispezialitaet"
+  - name: status
+    arrow_type: string
+    nullable: false
+    source: "Status"
+  - name: parallel_export_ban
+    arrow_type: string
+    source: "Parallelexportverbot"
+  - name: active_ingredients
+    arrow_type: string
+    source: "Wirkstoffe"
+  - name: atc_codes
+    arrow_type: string
+    source: "ATCCodes"
+  - name: dosage_form
+    arrow_type: string
+    source: "Darreichungsform"
+  - name: strength
+    arrow_type: string
+    source: "Staerke"
+  - name: unit
+    arrow_type: string
+    source: "Unit"
+  - name: package_size
+    arrow_type: string
+    source: "Packungsgroesse"
+  - name: package_unit
+    arrow_type: string
+    source: "Packungseinheit"
+  - name: package_container
+    arrow_type: string
+    source: "Packungscontainer"
+  - name: package_description
+    arrow_type: string
+    nullable: false
+    source:
+      - Packungsbeschreibung
+      - Bezeichnung_Arzneispezialitaet
+  - name: reason
+    arrow_type: string
+    source: "Grund"
+  - name: mah_holder
+    arrow_type: string
+    source: "Zulassungsinhaber"
+  - name: shortage_start_date
+    arrow_type: date32
+    source: "Beginn_Vertriebseinschraenkung"
+  - name: expected_resupply_date
+    arrow_type: date32
+    source: "Datum_voraussichtliche_Wiederbelieferung"
+  - name: reported_date
+    arrow_type: date32
+    source: "Datum_Meldung"
+  - name: last_modified_date
+    arrow_type: date32
+    source: "Datum_letzte_Aenderung"
+  - name: basg_note
+    arrow_type: string
+    source: "Hinweis_BASG"

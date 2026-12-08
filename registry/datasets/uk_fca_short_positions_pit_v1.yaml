@@ -1,0 +1,63 @@
+dataset_id: uk_fca_short_positions_pit_v1
+version: "1.0.0"
+title: "UK FCA Aggregated Net Short Positions"
+short_label: "UK FCA Short Positions"
+description: "Daily UK Financial Conduct Authority (FCA) aggregated current and historic net short position disclosures across UK-listed equities by ISIN and position date."
+vertical: "Capital Markets"
+region: "GB"
+cadence: "daily"
+license_spdx_or_name: "OGL-UK-3.0 (UK FCA Public Data)"
+source_url: "https://www.fca.org.uk/publication/documents/aggregated-current-net-short-positions.csv"
+sources:
+  - name: current
+    url: "https://www.fca.org.uk/publication/documents/aggregated-current-net-short-positions.csv"
+    min_rows: 50
+  - name: historic
+    url: "https://www.fca.org.uk/publication/documents/aggregated-historic-net-short-positions.csv"
+    min_rows: 500
+overwrite_mechanic: "FCA updates current and historic aggregated net short position CSVs each working day, shifting rolled positions out of the current table into historic."
+entity_join_keys:
+  - isin
+  - company_name
+
+driver: "http_csv"
+change_gated: true
+use_http_last_modified: true
+encoding: "utf-8-sig"
+delimiter: ","
+strip_header_whitespace: true
+event_time_sources:
+  - Position date
+entity_name_source: "Name of Company"
+entity_id_prefix: "UK_FCA"
+
+natural_key_columns:
+  - isin
+  - position_date
+  - source_feed
+snapshot_mode: "full_snapshot_diff"
+max_delete_pct: 0.25
+min_row_count: 1000
+
+columns:
+  - name: isin
+    arrow_type: string
+    nullable: false
+    source: "International Securities Identification Number (ISIN)"
+  - name: position_date
+    arrow_type: date32
+    nullable: false
+    source: "Position date"
+  - name: source_feed
+    arrow_type: string
+    nullable: false
+    source: "$source_feed"
+  - name: company_name
+    arrow_type: string
+    source: "Name of Company"
+  - name: net_short_position_pct
+    arrow_type: float64
+    source: "Aggregated net short position (%)"
+  - name: became_historical_date
+    arrow_type: date32
+    source: "Date the aggregated net short position became historical"
