@@ -127,6 +127,9 @@ def walk_json_path(obj: object, path: str | None) -> object:
     for part in path.split("."):
         if isinstance(cur, Mapping):
             cur = cur.get(part)
+        elif isinstance(cur, list) and part.isdigit():
+            idx = int(part)
+            cur = cur[idx] if 0 <= idx < len(cur) else None
         else:
             return None
     return cur

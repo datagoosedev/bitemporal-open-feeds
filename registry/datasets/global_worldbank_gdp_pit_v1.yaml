@@ -1,0 +1,51 @@
+dataset_id: global_worldbank_gdp_pit_v1
+version: "1.0.0"
+title: "Global World Bank GDP (Current USD, 200+ Countries, 2005 to Present)"
+short_label: "World Bank Global GDP"
+description: "Annual World Bank GDP (current US dollars, indicator NY.GDP.MKTP.CD) across 200+ countries and regional aggregates from 2005 onward, preserved in typed point-in-time Parquet with immutable observation timestamps."
+vertical: "Macro & Sovereign Finance"
+region: "GLOBAL"
+cadence: "weekly"
+d1_sync: true
+cron_enabled: true
+license_spdx_or_name: "CC-BY-4.0 (World Bank Open Data)"
+source_url: "https://api.worldbank.org/v2/country/all/indicator/NY.GDP.MKTP.CD?format=json&per_page=10000&date=2005:2025"
+overwrite_mechanic: "World Bank revises historical national accounts retroactively each quarter; append-only snapshots preserve every published GDP print and subsequent revision."
+entity_join_keys:
+  - country_iso3
+  - country_name
+
+driver: "http_json_records"
+change_gated: true
+records_path: "1"
+event_time_sources:
+  - date
+entity_id_prefix: "WB_GDP"
+
+natural_key_columns:
+  - country_id
+  - obs_year
+snapshot_mode: "append_only"
+min_row_count: 1000
+
+columns:
+  - name: country_id
+    arrow_type: string
+    nullable: false
+    source: "country.id"
+  - name: country_iso3
+    arrow_type: string
+    source: "countryiso3code"
+  - name: country_name
+    arrow_type: string
+    source: "country.value"
+  - name: indicator_id
+    arrow_type: string
+    source: "indicator.id"
+  - name: obs_year
+    arrow_type: string
+    nullable: false
+    source: "date"
+  - name: gdp_current_usd
+    arrow_type: float64
+    source: "value"

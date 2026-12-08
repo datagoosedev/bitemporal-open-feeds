@@ -1,0 +1,63 @@
+dataset_id: tech_pypi_ai_sdk_downloads_pit_v1
+version: "1.0.0"
+title: "AI & Data Python SDK Daily PyPI Downloads (OpenAI, Anthropic, LangChain, Transformers, DuckDB, Polars)"
+short_label: "AI & Data PyPI Downloads"
+description: "Daily non-mirror PyPI download counts for flagship AI, LLM, and data engineering Python SDKs (openai, anthropic, langchain, transformers, duckdb, polars) via PyPIStats, capturing real-time developer adoption curves in point-in-time Parquet."
+vertical: "AI & Cloud Compute"
+region: "GLOBAL"
+cadence: "daily"
+d1_sync: true
+cron_enabled: true
+license_spdx_or_name: "Public API (PyPIStats / Python Software Foundation)"
+source_url: "https://pypistats.org/api/packages/openai/overall?mirrors=false"
+overwrite_mechanic: "PyPIStats maintains a rolling 180-day window of daily package downloads; append-only snapshots preserve permanent multi-year developer adoption history."
+entity_join_keys:
+  - package_name
+
+driver: "http_json_records"
+change_gated: true
+records_path: "data"
+sources:
+  - name: "openai"
+    url: "https://pypistats.org/api/packages/openai/overall?mirrors=false"
+    min_rows: 30
+  - name: "anthropic"
+    url: "https://pypistats.org/api/packages/anthropic/overall?mirrors=false"
+    min_rows: 30
+  - name: "langchain"
+    url: "https://pypistats.org/api/packages/langchain/overall?mirrors=false"
+    min_rows: 30
+  - name: "transformers"
+    url: "https://pypistats.org/api/packages/transformers/overall?mirrors=false"
+    min_rows: 30
+  - name: "duckdb"
+    url: "https://pypistats.org/api/packages/duckdb/overall?mirrors=false"
+    min_rows: 30
+  - name: "polars"
+    url: "https://pypistats.org/api/packages/polars/overall?mirrors=false"
+    min_rows: 30
+event_time_sources:
+  - date
+entity_id_prefix: "PYPI_SDK"
+
+natural_key_columns:
+  - package_name
+  - obs_date
+snapshot_mode: "append_only"
+min_row_count: 180
+
+columns:
+  - name: package_name
+    arrow_type: string
+    nullable: false
+    source: "$source_feed"
+  - name: obs_date
+    arrow_type: date32
+    nullable: false
+    source: "date"
+  - name: category
+    arrow_type: string
+    source: "category"
+  - name: downloads
+    arrow_type: int64
+    source: "downloads"

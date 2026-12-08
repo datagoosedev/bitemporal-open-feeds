@@ -1,0 +1,35 @@
+dataset_id: us_fred_retail_sales_pit_v1
+version: "1.0.0"
+title: "US Monthly Retail & Food Services Sales (Census MARTS via FRED, 1992 to Present)"
+short_label: "US Retail Sales (MARTS)"
+description: "Monthly seasonally adjusted U.S. Advance Retail and Food Services Sales (Census Bureau series RSAFS via FRED, millions of dollars) from 1992 onward with point-in-time revision tracking."
+vertical: "Macro & Sovereign Finance"
+region: "US"
+cadence: "daily"
+d1_sync: true
+cron_enabled: true
+license_spdx_or_name: "Public Domain (17 USC 105 - US Census Bureau via FRED)"
+source_url: "https://fred.stlouisfed.org/graph/fredgraph.csv?id=RSAFS"
+overwrite_mechanic: "Census Bureau revises advance monthly retail sales in the subsequent two releases and annual benchmarks; append-only Parquet snapshots preserve initial prints and revisions."
+entity_join_keys:
+  - observation_date
+
+driver: "http_csv"
+change_gated: true
+event_time_sources:
+  - observation_date
+entity_id_prefix: "US_RSAFS"
+
+natural_key_columns:
+  - observation_date
+snapshot_mode: "append_only"
+min_row_count: 300
+
+columns:
+  - name: observation_date
+    arrow_type: date32
+    nullable: false
+    source: "observation_date"
+  - name: retail_sales_millions_usd
+    arrow_type: float64
+    source: "RSAFS"

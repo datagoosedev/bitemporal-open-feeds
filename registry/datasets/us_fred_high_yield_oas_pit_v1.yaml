@@ -1,0 +1,35 @@
+dataset_id: us_fred_high_yield_oas_pit_v1
+version: "1.0.0"
+title: "US High-Yield Credit Spreads (ICE BofA HY Option-Adjusted Spread via FRED)"
+short_label: "US High-Yield OAS Spread"
+description: "Daily ICE BofA US High Yield Index Option-Adjusted Spread (FRED series BAMLH0A0HYM2) in percentage points, capturing corporate credit risk and high-yield stress regimes in typed point-in-time Parquet."
+vertical: "Macro & Sovereign Finance"
+region: "US"
+cadence: "daily"
+d1_sync: true
+cron_enabled: true
+license_spdx_or_name: "FRED Public Terms (ICE Data Indices / St. Louis Fed)"
+source_url: "https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLH0A0HYM2"
+overwrite_mechanic: "Daily FRED credit spread CSVs append new trading days and revise prior closes; append-only Parquet snapshots preserve each observed spread."
+entity_join_keys:
+  - observation_date
+
+driver: "http_csv"
+change_gated: true
+event_time_sources:
+  - observation_date
+entity_id_prefix: "US_HY_OAS"
+
+natural_key_columns:
+  - observation_date
+snapshot_mode: "append_only"
+min_row_count: 500
+
+columns:
+  - name: observation_date
+    arrow_type: date32
+    nullable: false
+    source: "observation_date"
+  - name: high_yield_oas_pct
+    arrow_type: float64
+    source: "BAMLH0A0HYM2"

@@ -1,0 +1,43 @@
+[build-system]
+requires = ["hatchling>=1.24.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "bitemporal-dev"
+version = "0.1.0"
+description = "Thin DuckDB, Arrow, Polars, and Pandas client for bitemporal.dev point-in-time Parquet datasets"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "bitemporal.dev", email = "hello@bitemporal.dev" }]
+keywords = ["bitemporal", "point-in-time", "parquet", "duckdb", "quant", "sec-edgar", "cftc", "macro"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Financial and Insurance Industry",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Office/Business :: Financial",
+  "Topic :: Scientific/Engineering :: Information Analysis",
+]
+dependencies = ["duckdb>=1.0.0"]
+
+[project.optional-dependencies]
+arrow = ["pyarrow>=15.0.0"]
+polars = ["polars>=1.0.0"]
+pandas = ["pandas>=2.0.0"]
+dev = ["pytest>=8.0.0", "pyarrow>=15.0.0"]
+
+[project.urls]
+Homepage = "https://bitemporal.dev"
+Documentation = "https://bitemporal.dev/datasets"
+Repository = "https://github.com/bitemporal-dev/bitemporal-open-feeds"
+Issues = "https://github.com/bitemporal-dev/bitemporal-open-feeds/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/bitemporal"]
