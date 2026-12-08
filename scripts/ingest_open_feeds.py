@@ -4,11 +4,12 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import io
 import json
 import os
 import sys
-from datetime import UTC, datetime
+from datetime import UTC, datetime, date
 from pathlib import Path
 
 import httpx
@@ -46,6 +47,68 @@ def _table_to_parquet_bytes(table: pa.Table) -> bytes:
     buf = io.BytesIO()
     pq.write_table(table, buf, compression="zstd")
     return buf.getvalue()
+
+
+def _serialize_preview_value(val: object) -> object:
+    if val is None or isinstance(val, (bool, int, float, str)):
+        return val
+    if isinstance(val, datetime):
+        return val.astimezone(UTC).isoformat().replace("+00:00", "Z")
+    if isinstance(val, date):
+        return val.isoformat()
+    return str(val)
+
+
+def _timestamp_bounds(table: pa.Table, col_name: str) -> tuple[str | None, str | None]:
+    if col_name not in table.column_names or table.num_rows == 0:
+        return None, None
+    vals = [v for v in table.column(col_name).to_pylist() if v is not None]
+    if not vals:
+        return None, None
+    lo, hi = min(vals), max(vals)
+    return str(_serialize_preview_value(lo)), str(_serialize_preview_value(hi))
+
+
+def _build_sync_sidecar(
+    ds_id: str,
+    merged: pa.Table,
+    sample: pa.Table,
+    full_bytes: bytes,
+    sample_bytes: bytes,
+    now_utc: datetime,
+) -> dict[str, object]:
+    min_ev, max_ev = _timestamp_bounds(merged, "event_period_end_utc")
+    min_obs, max_obs = _timestamp_bounds(merged, "known_time_utc")
+    preview_slice = sample.slice(0, min(5, sample.num_rows))
+    preview_rows = [
+        {
+            str(k): _serialize_preview_value(v)
+            for k, v in row.items()
+            if str(k) != "raw_payload_json"
+        }
+        for row in preview_slice.to_pylist()
+    ]
+    return {
+        "dataset_id": ds_id,
+        "row_count": int(merged.num_rows),
+        "sample_row_count": int(sample.num_rows),
+        "size_bytes": len(full_bytes),
+        "sample_size_bytes": len(sample_bytes),
+        "sha256": hashlib.sha256(full_bytes).hexdigest(),
+        "sample_sha256": hashlib.sha256(sample_bytes).hexdigest(),
+        "min_event_time": min_ev,
+        "max_event_time": max_ev,
+        "event_time_range": [min_ev, max_ev],
+        "min_observed_at": min_obs,
+        "max_observed_at": max_obs,
+        "observed_at_range": [min_obs, max_obs],
+        "schema": [
+            {"name": f.name, "type": str(f.type), "nullable": f.nullable}
+            for f in merged.schema
+        ],
+        "preview_rows": preview_rows,
+        "updated_at_utc": now_utc.astimezone(UTC).isoformat().replace("+00:00", "Z"),
+    }
 
 
 def _merge_append_only(
@@ -165,6 +228,14 @@ def main(argv: list[str] | None = None) -> int:
                             f"public/samples/{ds_id}.parquet",
                             sample_bytes,
                             content_type="application/vnd.apache.parquet",
+                        )
+                        sidecar = _build_sync_sidecar(
+                            ds_id, merged, sample, full_bytes, sample_bytes, now_utc
+                        )
+                        r2.put_bytes(
+                            f"public/open_feeds_sync/{ds_id}.json",
+                            (json.dumps(sidecar, indent=2, sort_keys=True) + "\n").encode("utf-8"),
+                            content_type="application/json; charset=utf-8",
                         )
                     else:
                         out_dir.mkdir(parents=True, exist_ok=True)
