@@ -88,6 +88,96 @@ class CatalogStorageAdapter(Protocol):
         ...
 
 
+import hashlib
+import hmac
+import urllib.parse
+from datetime import UTC, datetime
+
+
+class CloudflareR2S3Adapter:
+    """Zero-dependency S3-compatible AWS SigV4 adapter for bucket-scoped Cloudflare R2 tokens."""
+
+    def __init__(
+        self,
+        *,
+        account_id: str,
+        access_key_id: str,
+        secret_access_key: str,
+        bucket_name: str,
+        timeout_seconds: float = 120.0,
+    ) -> None:
+        self.account_id = account_id.strip()
+        self.access_key_id = access_key_id.strip()
+        self.secret_access_key = secret_access_key.strip()
+        self.bucket_name = bucket_name.strip()
+        self.host = f"{self.account_id}.r2.cloudflarestorage.com"
+        self.timeout_seconds = timeout_seconds
+
+    def _sign_headers(
+        self, method: str, key: str, payload: bytes, content_type: str | None = None
+    ) -> tuple[str, dict[str, str]]:
+        clean_key = key.lstrip("/")
+        encoded_path = "/" + self.bucket_name + "/" + urllib.parse.quote(clean_key, safe="/-_.~")
+        now = datetime.now(UTC)
+        amz_date = now.strftime("%Y%m%dT%H%M%SZ")
+        date_stamp = now.strftime("%Y%m%d")
+        payload_hash = hashlib.sha256(payload).hexdigest()
+
+        headers: dict[str, str] = {
+            "host": self.host,
+            "x-amz-content-sha256": payload_hash,
+            "x-amz-date": amz_date,
+        }
+        if content_type:
+            headers["content-type"] = content_type
+
+        sorted_keys = sorted(headers.keys())
+        canonical_headers = "".join(f"{k}:{headers[k]}\n" for k in sorted_keys)
+        signed_headers = ";".join(sorted_keys)
+        canonical_request = "\n".join(
+            [method, encoded_path, "", canonical_headers, signed_headers, payload_hash]
+        )
+        scope = f"{date_stamp}/auto/s3/aws4_request"
+        string_to_sign = "\n".join(
+            [
+                "AWS4-HMAC-SHA256",
+                amz_date,
+                scope,
+                hashlib.sha256(canonical_request.encode("utf-8")).hexdigest(),
+            ]
+        )
+
+        def _hmac(k: bytes, msg: str) -> bytes:
+            return hmac.new(k, msg.encode("utf-8"), hashlib.sha256).digest()
+
+        k_date = _hmac(("AWS4" + self.secret_access_key).encode("utf-8"), date_stamp)
+        k_region = _hmac(k_date, "auto")
+        k_service = _hmac(k_region, "s3")
+        k_signing = _hmac(k_service, "aws4_request")
+        signature = hmac.new(k_signing, string_to_sign.encode("utf-8"), hashlib.sha256).hexdigest()
+
+        headers["Authorization"] = (
+            f"AWS4-HMAC-SHA256 Credential={self.access_key_id}/{scope}, "
+            f"SignedHeaders={signed_headers}, Signature={signature}"
+        )
+        return f"https://{self.host}{encoded_path}", headers
+
+    def get_bytes(self, key: str) -> bytes | None:
+        url, headers = self._sign_headers("GET", key, b"")
+        resp = httpx.get(url, headers=headers, timeout=self.timeout_seconds)
+        if resp.status_code == 404:
+            return None
+        resp.raise_for_status()
+        return resp.content
+
+    def put_bytes(
+        self, key: str, data: bytes, *, content_type: str = "application/octet-stream"
+    ) -> None:
+        url, headers = self._sign_headers("PUT", key, data, content_type=content_type)
+        resp = httpx.put(url, content=data, headers=headers, timeout=self.timeout_seconds)
+        resp.raise_for_status()
+
+
 class CloudflareR2RestAdapter:
     """Pure-HTTP Cloudflare R2 REST API client (no S3 keys or Wrangler subprocess needed)."""
 

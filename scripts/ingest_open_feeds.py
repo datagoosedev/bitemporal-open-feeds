@@ -18,7 +18,7 @@ import pyarrow.parquet as pq
 from pit_catalog.drivers.contract import DeclarativeDatasetContract
 from pit_catalog.drivers.engine import make_declarative_fetcher
 from pit_catalog.drivers.spec import DeclarativeDatasetSpec, load_declarative_specs
-from pit_catalog.r2_client import CloudflareR2RestAdapter
+from pit_catalog.r2_client import CloudflareR2RestAdapter, CloudflareR2S3Adapter
 from pit_catalog.sampler import build_eval_extract
 from pit_catalog.writer import rows_to_arrow_table, sort_table_for_contract
 
@@ -86,14 +86,26 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("Provide --list or --dataset <id|tier:...>")
 
     specs = _select_specs(all_specs, args.dataset)
-    r2: CloudflareR2RestAdapter | None = None
+    r2: CloudflareR2RestAdapter | CloudflareR2S3Adapter | None = None
     if args.source == "r2" and not args.dry_run:
         account_id = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "").strip()
-        api_token = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
         bucket = os.environ.get("R2_BUCKET_NAME", "bitemporal-catalog-prod").strip()
-        if not account_id or not api_token:
-            raise SystemExit("CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN are required for --source r2")
-        r2 = CloudflareR2RestAdapter(account_id=account_id, api_token=api_token, bucket_name=bucket)
+        access_key = os.environ.get("R2_ACCESS_KEY_ID", "").strip()
+        secret_key = os.environ.get("R2_SECRET_ACCESS_KEY", "").strip()
+        api_token = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
+        if account_id and access_key and secret_key:
+            r2 = CloudflareR2S3Adapter(
+                account_id=account_id,
+                access_key_id=access_key,
+                secret_access_key=secret_key,
+                bucket_name=bucket,
+            )
+        elif account_id and api_token:
+            r2 = CloudflareR2RestAdapter(account_id=account_id, api_token=api_token, bucket_name=bucket)
+        else:
+            raise SystemExit(
+                "Set CLOUDFLARE_ACCOUNT_ID + (R2_ACCESS_KEY_ID & R2_SECRET_ACCESS_KEY) or CLOUDFLARE_API_TOKEN"
+            )
 
     out_dir = Path(args.out)
     now_utc = datetime.now(UTC)

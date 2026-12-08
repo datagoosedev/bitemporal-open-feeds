@@ -38,8 +38,10 @@ jobs:
 
       - name: Run open-source declarative feed ingestion
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           R2_BUCKET_NAME: ${{ vars.R2_BUCKET_NAME || 'bitemporal-catalog-prod' }}
           BITEMPORAL_SEC_USER_AGENT: ${{ vars.BITEMPORAL_SEC_USER_AGENT || 'bitemporal-open-feeds support@bitemporal.dev' }}
           SCHEDULE_EXPR: ${{ github.event.schedule }}
@@ -56,8 +58,17 @@ jobs:
             selector="tier:daily"
           fi
 
-          if [ -z "${CLOUDFLARE_API_TOKEN:-}" ] || [ -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]; then
-            echo "CLOUDFLARE_API_TOKEN/CLOUDFLARE_ACCOUNT_ID not configured; running dry-run validation."
+          has_s3="false"
+          if [ -n "${CLOUDFLARE_ACCOUNT_ID:-}" ] && [ -n "${R2_ACCESS_KEY_ID:-}" ] && [ -n "${R2_SECRET_ACCESS_KEY:-}" ]; then
+            has_s3="true"
+          fi
+          has_rest="false"
+          if [ -n "${CLOUDFLARE_ACCOUNT_ID:-}" ] && [ -n "${CLOUDFLARE_API_TOKEN:-}" ]; then
+            has_rest="true"
+          fi
+
+          if [ "$has_s3" = "false" ] && [ "$has_rest" = "false" ]; then
+            echo "R2 credentials not configured; running dry-run validation."
             uv run python scripts/ingest_open_feeds.py --dataset "$selector" --dry-run
           elif [ "$DRY_RUN" = "true" ]; then
             uv run python scripts/ingest_open_feeds.py --dataset "$selector" --dry-run
