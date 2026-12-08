@@ -18,6 +18,7 @@ import pyarrow.parquet as pq
 from pit_catalog.drivers.contract import DeclarativeDatasetContract
 from pit_catalog.drivers.engine import make_declarative_fetcher
 from pit_catalog.drivers.spec import DeclarativeDatasetSpec, load_declarative_specs
+from pit_catalog.envelope import canonical_payload_hash
 from pit_catalog.r2_client import CloudflareR2RestAdapter, CloudflareR2S3Adapter
 from pit_catalog.sampler import build_eval_extract
 from pit_catalog.writer import rows_to_arrow_table, sort_table_for_contract
@@ -134,13 +135,18 @@ def main(argv: list[str] | None = None) -> int:
                     lookback_days=14,
                     max_epa_quarters=1,
                 )
+                hash_cols = [c.name for c in spec.columns if not c.exclude_from_hash]
                 for r in rows:
                     if r.get("revision_seq") is None:
                         r["revision_seq"] = 0
                     if not r.get("record_op"):
-                        r["record_op"] = "INSERT"
+                        r["record_op"] = "ORIGINAL"
                     if r.get("initial_known_time_utc") is None:
                         r["initial_known_time_utc"] = r.get("known_time_utc", now_utc)
+                    if not r.get("payload_sha256"):
+                        r["payload_sha256"] = canonical_payload_hash(
+                            [(c, r.get(c)) for c in hash_cols]
+                        )
                 incoming = rows_to_arrow_table(rows, contract)
                 merged = _merge_append_only(baseline, incoming, spec.natural_key_columns)
                 merged = sort_table_for_contract(merged, contract)
