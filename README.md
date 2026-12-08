@@ -31,7 +31,7 @@ uv run python scripts/ingest_open_feeds.py --list
 uv run python scripts/ingest_open_feeds.py --dataset us_nyfed_reference_rates_pit_v1 --out ./out
 ```
 
-## Open-Source Feed Registry (68 feeds)
+## Open-Source Feed Registry (72 feeds)
 
 | Dataset ID | Title | Vertical | Cadence |
 | --- | --- | --- | --- |
@@ -79,8 +79,10 @@ uv run python scripts/ingest_open_feeds.py --dataset us_nyfed_reference_rates_pi
 | [`us_fda_rems_programs_pit_v1`](https://bitemporal.dev/datasets/us_fda_rems_programs_pit_v1) | US FDA Risk Evaluation & Mitigation Strategies (REMS) Products | Healthcare & Pharma | daily |
 | [`us_fdic_failed_banks_pit_v1`](https://bitemporal.dev/datasets/us_fdic_failed_banks_pit_v1) | US FDIC Bank Failures & Assistance Transactions (1934 to Present) | Macro & Sovereign Finance | daily |
 | [`us_federal_register_rules_pit_v1`](https://bitemporal.dev/datasets/us_federal_register_rules_pit_v1) | US Federal Register Rules, Proposed Rules & Executive Orders | Government & Procurement | daily |
+| [`us_fhfa_hpi_pit_v1`](https://bitemporal.dev/datasets/us_fhfa_hpi_pit_v1) | US FHFA House Price Index (National, State & Metro, 1975 to Present) | Macro & Sovereign Finance | monthly |
 | [`us_finra_ats_darkpool_pit_v1`](https://bitemporal.dev/datasets/us_finra_ats_darkpool_pit_v1) | US FINRA ATS & Off-Exchange Dark Pool Weekly Summary | Capital Markets & Short Interest | weekly |
 | [`us_finra_regsho_short_volume_pit_v1`](https://bitemporal.dev/datasets/us_finra_regsho_short_volume_pit_v1) | US FINRA Daily Reg SHO Short Sale Volume (Off-Exchange TRFs) | Capital Markets & Short Interest | daily |
+| [`us_freddie_mac_pmms_pit_v1`](https://bitemporal.dev/datasets/us_freddie_mac_pmms_pit_v1) | US Freddie Mac Weekly Mortgage Rates (PMMS 30Y & 15Y, 1971 to Present) | Macro & Sovereign Finance | weekly |
 | [`us_ita_csl_entities_pit_v1`](https://bitemporal.dev/datasets/us_ita_csl_entities_pit_v1) | US ITA Consolidated Screening List (Entities, Vessels & Aircraft) | Sanctions & Export Controls | daily |
 | [`us_kalshi_markets_pit_v1`](https://bitemporal.dev/datasets/us_kalshi_markets_pit_v1) | Kalshi CFTC-Regulated Prediction Market Odds & Open Interest | Capital Markets & Short Interest | hourly |
 | [`us_miso_gi_queue_pit_v1`](https://bitemporal.dev/datasets/us_miso_gi_queue_pit_v1) | US MISO Generator Interconnection Queue | Energy & Utilities | daily |
@@ -95,10 +97,12 @@ uv run python scripts/ingest_open_feeds.py --dataset us_nyfed_reference_rates_pi
 | [`us_sec_form8k_events_pit_v1`](https://bitemporal.dev/datasets/us_sec_form8k_events_pit_v1) | US SEC Form 8-K Current Report Material Events & Item Codes | SEC Filings | hourly |
 | [`us_sec_formd_offerings_pit_v1`](https://bitemporal.dev/datasets/us_sec_formd_offerings_pit_v1) | US SEC Form D Private Placement & Startup Fundraising Filings | SEC Filings | hourly |
 | [`us_sec_forms1_ipo_pit_v1`](https://bitemporal.dev/datasets/us_sec_forms1_ipo_pit_v1) | US SEC Form S-1 & S-1/A IPO Registration Filings | SEC Filings | hourly |
+| [`us_sec_nport_etf_filings_pit_v1`](https://bitemporal.dev/datasets/us_sec_nport_etf_filings_pit_v1) | US SEC Form NPORT-P Mutual Fund & ETF Portfolio Filings | SEC Filings | hourly |
 | [`us_sec_sc13d_activist_pit_v1`](https://bitemporal.dev/datasets/us_sec_sc13d_activist_pit_v1) | US SEC Schedule 13D & 13D/A Activist Beneficial Ownership Filings | SEC Filings | hourly |
 | [`us_sec_sc13g_ownership_pit_v1`](https://bitemporal.dev/datasets/us_sec_sc13g_ownership_pit_v1) | US SEC Schedule 13G & 13G/A Passive Beneficial Ownership Filings | SEC Filings | hourly |
 | [`us_sec_xbrl_fundamentals_pit_v1`](https://bitemporal.dev/datasets/us_sec_xbrl_fundamentals_pit_v1) | US SEC XBRL Financial Statement Core Fundamentals (DERA Quarterly) | SEC Filings | weekly |
 | [`us_treasury_auctions_pit_v1`](https://bitemporal.dev/datasets/us_treasury_auctions_pit_v1) | US Treasury Securities Auction Results & Bid-to-Cover | Macro & Sovereign Finance | daily |
+| [`us_treasury_avg_interest_rates_pit_v1`](https://bitemporal.dev/datasets/us_treasury_avg_interest_rates_pit_v1) | US Treasury Average Interest Rates on Sovereign Debt (2001 to Present) | Macro & Sovereign Finance | monthly |
 | [`us_treasury_debt_to_penny_pit_v1`](https://bitemporal.dev/datasets/us_treasury_debt_to_penny_pit_v1) | US National Debt to the Penny (Daily, 1993 to Present) | Macro & Sovereign Finance | daily |
 | [`us_treasury_dts_cash_pit_v1`](https://bitemporal.dev/datasets/us_treasury_dts_cash_pit_v1) | US Daily Treasury Statement (TGA Operating Cash Balance) | Macro & Sovereign Finance | daily |
 | [`us_treasury_yield_curve_pit_v1`](https://bitemporal.dev/datasets/us_treasury_yield_curve_pit_v1) | US Treasury Daily Par Yield Curve Rates (1M to 30Y) | Macro & Sovereign Finance | daily |

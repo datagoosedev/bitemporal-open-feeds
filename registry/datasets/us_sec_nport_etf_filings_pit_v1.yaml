@@ -1,0 +1,65 @@
+dataset_id: us_sec_nport_etf_filings_pit_v1
+version: "1.0.0"
+title: "US SEC Form NPORT-P Mutual Fund & ETF Portfolio Filings"
+short_label: "SEC Form NPORT-P (ETFs/Funds)"
+description: "Point-in-time U.S. SEC EDGAR Form NPORT-P and NPORT-P/A monthly/quarterly mutual fund and ETF portfolio holdings filings with accession numbers, filing dates, period ending dates, fund CIKs, and fund names."
+vertical: "SEC Filings"
+region: "US"
+cadence: "hourly"
+d1_sync: true
+cron_enabled: true
+license_spdx_or_name: "Public Domain (17 USC 105)"
+source_url: "https://efts.sec.gov/LATEST/search-index?forms=NPORT-P"
+overwrite_mechanic: "Registered investment companies file Form NPORT-P/A amendments revising prior monthly portfolio disclosures; append-only ingestion preserves every immutable accession and observation timestamp."
+entity_join_keys:
+  - accession_number
+  - ciks
+
+driver: "paginated_json_api"
+records_path: "hits.hits"
+pagination:
+  mode: "offset_limit"
+  limit_param: "size"
+  offset_param: "from"
+  page_size: 100
+  max_pages: 25
+  allow_max_pages_stop: true
+http_headers:
+  User-Agent: "BitemporalCatalog research@bitemporal.dev"
+change_gated: false
+use_http_last_modified: false
+event_time_sources:
+  - _source.file_date
+  - _source.period_ending
+entity_name_source: "_source.display_names"
+entity_id_prefix: "US_SEC_NPORT"
+
+natural_key_columns:
+  - accession_number
+snapshot_mode: "append_only"
+min_row_count: 50
+
+columns:
+  - name: accession_number
+    arrow_type: string
+    nullable: false
+    source: "_source.adsh"
+  - name: form_type
+    arrow_type: string
+    source: "_source.form"
+  - name: file_date
+    arrow_type: date32
+    nullable: false
+    source: "_source.file_date"
+  - name: period_ending
+    arrow_type: date32
+    source: "_source.period_ending"
+  - name: ciks
+    arrow_type: string
+    source: "_source.ciks"
+  - name: display_names
+    arrow_type: string
+    source: "_source.display_names"
+  - name: file_num
+    arrow_type: string
+    source: "_source.file_num"

@@ -1,0 +1,57 @@
+dataset_id: us_freddie_mac_pmms_pit_v1
+version: "1.0.0"
+title: "US Freddie Mac Weekly Mortgage Rates (PMMS 30Y & 15Y, 1971 to Present)"
+short_label: "Freddie Mac Mortgage Rates"
+description: "Weekly U.S. Freddie Mac Primary Mortgage Market Survey (PMMS) historical mortgage rates from April 1971 onward including 30-year fixed, 15-year fixed, and 5/1 ARM rates, points/fees, and spreads."
+vertical: "Macro & Sovereign Finance"
+region: "US"
+cadence: "weekly"
+d1_sync: true
+cron_enabled: true
+license_spdx_or_name: "Public Archive (Freddie Mac PMMS)"
+source_url: "https://www.freddiemac.com/pmms/docs/PMMS_history.csv"
+overwrite_mechanic: "Freddie Mac republishes PMMS_history.csv weekly every Thursday; append-only snapshots preserve every published mortgage rate reading."
+entity_join_keys:
+  - survey_date
+
+driver: "http_csv"
+change_gated: true
+use_http_last_modified: true
+event_time_sources:
+  - date
+entity_id_prefix: "US_PMMS"
+
+natural_key_columns:
+  - survey_date
+snapshot_mode: "append_only"
+min_row_count: 2500
+
+columns:
+  - name: survey_date
+    arrow_type: date32
+    nullable: false
+    source: "date"
+  - name: pmms30
+    arrow_type: float64
+    source: "pmms30"
+  - name: pmms30_points
+    arrow_type: float64
+    source: "pmms30p"
+  - name: pmms15
+    arrow_type: float64
+    source: "pmms15"
+  - name: pmms15_points
+    arrow_type: float64
+    source: "pmms15p"
+  - name: pmms51
+    arrow_type: float64
+    source: "pmms51"
+  - name: pmms51_points
+    arrow_type: float64
+    source: "pmms51p"
+  - name: pmms51_margin
+    arrow_type: float64
+    source: "pmms51m"
+  - name: pmms51_spread
+    arrow_type: float64
+    source: "pmms51spread"

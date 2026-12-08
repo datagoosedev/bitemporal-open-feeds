@@ -1,0 +1,61 @@
+dataset_id: us_treasury_avg_interest_rates_pit_v1
+version: "1.0.0"
+title: "US Treasury Average Interest Rates on Sovereign Debt (2001 to Present)"
+short_label: "Treasury Debt Avg Interest Rates"
+description: "Monthly U.S. Department of the Treasury FiscalData average interest rates on marketable and non-marketable U.S. Treasury securities (Bills, Notes, Bonds, TIPS, FRNs, Total Interest-Bearing Debt) from 2001 onward."
+vertical: "Macro & Sovereign Finance"
+region: "US"
+cadence: "monthly"
+d1_sync: true
+cron_enabled: true
+license_spdx_or_name: "Public Domain (17 USC 105)"
+source_url: "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/avg_interest_rates?sort=-record_date"
+overwrite_mechanic: "Treasury FiscalData publishes monthly average sovereign debt interest rates and posts prior-month accounting adjustments in place; append-only snapshots preserve every published rate."
+entity_join_keys:
+  - security_desc
+  - record_date
+
+driver: "paginated_json_api"
+records_path: "data"
+pagination:
+  mode: "page_number"
+  limit_param: "page[size]"
+  page_param: "page[number]"
+  page_size: 5000
+  max_pages: 5
+change_gated: true
+use_http_last_modified: true
+event_time_sources:
+  - record_date
+entity_name_source: "security_desc"
+entity_id_prefix: "US_TSY_AVGRATE"
+
+natural_key_columns:
+  - record_date
+  - security_type_desc
+  - security_desc
+snapshot_mode: "append_only"
+min_row_count: 3000
+
+columns:
+  - name: record_date
+    arrow_type: date32
+    nullable: false
+    source: "record_date"
+  - name: security_type_desc
+    arrow_type: string
+    nullable: false
+    source: "security_type_desc"
+  - name: security_desc
+    arrow_type: string
+    nullable: false
+    source: "security_desc"
+  - name: avg_interest_rate_amt
+    arrow_type: float64
+    source: "avg_interest_rate_amt"
+  - name: record_fiscal_year
+    arrow_type: int32
+    source: "record_fiscal_year"
+  - name: record_fiscal_quarter
+    arrow_type: int32
+    source: "record_fiscal_quarter"

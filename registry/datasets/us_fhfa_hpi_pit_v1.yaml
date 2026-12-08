@@ -1,0 +1,74 @@
+dataset_id: us_fhfa_hpi_pit_v1
+version: "1.0.0"
+title: "US FHFA House Price Index (National, State & Metro, 1975 to Present)"
+short_label: "US FHFA House Price Index"
+description: "Official U.S. Federal Housing Finance Agency (FHFA) House Price Index (HPI) master dataset covering national, census division, state, and MSA repeat-sales home price indices (seasonally adjusted and non-seasonally adjusted)."
+vertical: "Macro & Sovereign Finance"
+region: "US"
+cadence: "monthly"
+d1_sync: false
+cron_enabled: true
+license_spdx_or_name: "Public Domain (17 USC 105)"
+source_url: "https://www.fhfa.gov/hpi/download/monthly/hpi_master.csv"
+overwrite_mechanic: "FHFA revises prior monthly and quarterly repeat-sales home price index values in place as new mortgage transactions close; append-only snapshots preserve every published HPI vintage."
+entity_join_keys:
+  - place_id
+  - place_name
+
+driver: "http_csv"
+change_gated: true
+use_http_last_modified: true
+event_time_sources:
+  - yr
+entity_name_source: "place_name"
+entity_id_prefix: "US_FHFA_HPI"
+
+natural_key_columns:
+  - hpi_type
+  - hpi_flavor
+  - frequency
+  - level
+  - place_id
+  - yr
+  - period
+snapshot_mode: "append_only"
+min_row_count: 50000
+
+columns:
+  - name: hpi_type
+    arrow_type: string
+    nullable: false
+    source: "hpi_type"
+  - name: hpi_flavor
+    arrow_type: string
+    nullable: false
+    source: "hpi_flavor"
+  - name: frequency
+    arrow_type: string
+    nullable: false
+    source: "frequency"
+  - name: level
+    arrow_type: string
+    nullable: false
+    source: "level"
+  - name: place_name
+    arrow_type: string
+    source: "place_name"
+  - name: place_id
+    arrow_type: string
+    nullable: false
+    source: "place_id"
+  - name: yr
+    arrow_type: int32
+    nullable: false
+    source: "yr"
+  - name: period
+    arrow_type: int32
+    nullable: false
+    source: "period"
+  - name: index_nsa
+    arrow_type: float64
+    source: "index_nsa"
+  - name: index_sa
+    arrow_type: float64
+    source: "index_sa"
