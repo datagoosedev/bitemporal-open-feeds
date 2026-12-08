@@ -5,6 +5,7 @@ on:
     - cron: "15 */4 * * *"   # Hourly/intraday open feeds
     - cron: "30 6 * * *"     # Daily open feeds
     - cron: "30 7 * * 0"     # Weekly open feeds
+    - cron: "30 8 1 * *"     # Monthly open feeds
   workflow_dispatch:
     inputs:
       dataset:
@@ -54,6 +55,8 @@ jobs:
             selector="tier:hourly"
           elif [ "$SCHEDULE_EXPR" = "30 7 * * 0" ]; then
             selector="tier:weekly"
+          elif [ "$SCHEDULE_EXPR" = "30 8 1 * *" ]; then
+            selector="tier:monthly"
           else
             selector="tier:daily"
           fi
