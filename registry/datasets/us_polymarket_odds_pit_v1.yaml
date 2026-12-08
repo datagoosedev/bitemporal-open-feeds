@@ -1,0 +1,73 @@
+dataset_id: us_polymarket_odds_pit_v1
+version: "1.0.0"
+title: "Polymarket Active Prediction Market Odds & Volume Snapshots"
+short_label: "Polymarket Prediction Odds"
+description: "Point-in-time snapshots of the top 1,000 active Polymarket prediction markets ranked by 24-hour volume, capturing implied outcome probabilities, 24h and cumulative dollar volume, liquidity depth, end dates, and update timestamps."
+vertical: "Capital Markets & Short Interest"
+region: "US"
+cadence: "hourly"
+d1_sync: true
+cron_enabled: true
+license_spdx_or_name: "Public API (Polymarket Gamma API)"
+source_url: "https://gamma-api.polymarket.com/markets?active=true&closed=false&order=volume24hr&ascending=false"
+overwrite_mechanic: "Polymarket Gamma API serves live market probabilities and overwrites prior odds in place; 4-hourly append-only snapshots preserve point-in-time pre-event probabilities."
+entity_join_keys:
+  - market_id
+  - slug
+
+driver: "paginated_json_api"
+pagination:
+  mode: "offset_limit"
+  limit_param: "limit"
+  offset_param: "offset"
+  page_size: 100
+  max_pages: 10
+  allow_max_pages_stop: true
+http_headers:
+  User-Agent: "BitemporalCatalog research@bitemporal.dev"
+  Accept: "application/json"
+change_gated: false
+use_http_last_modified: false
+event_time_sources:
+  - updatedAt
+  - endDate
+entity_name_source: "slug"
+entity_id_prefix: "POLYMARKET"
+
+natural_key_columns:
+  - market_id
+snapshot_mode: "append_only"
+min_row_count: 100
+
+columns:
+  - name: market_id
+    arrow_type: string
+    nullable: false
+    source: "id"
+  - name: slug
+    arrow_type: string
+    source: "slug"
+  - name: question
+    arrow_type: string
+    source: "question"
+  - name: outcomes
+    arrow_type: string
+    source: "outcomes"
+  - name: outcome_prices
+    arrow_type: string
+    source: "outcomePrices"
+  - name: volume_24h
+    arrow_type: float64
+    source: "volume24hr"
+  - name: volume_total
+    arrow_type: float64
+    source: "volumeNum"
+  - name: liquidity
+    arrow_type: float64
+    source: "liquidityNum"
+  - name: end_date_utc
+    arrow_type: timestamp_utc_ms
+    source: "endDate"
+  - name: updated_at_utc
+    arrow_type: timestamp_utc_ms
+    source: "updatedAt"

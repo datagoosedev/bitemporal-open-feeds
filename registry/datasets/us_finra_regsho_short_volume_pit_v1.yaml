@@ -1,0 +1,77 @@
+dataset_id: us_finra_regsho_short_volume_pit_v1
+version: "1.0.0"
+title: "US FINRA Daily Reg SHO Short Sale Volume (Off-Exchange TRFs)"
+short_label: "FINRA Reg SHO Short Volume"
+description: "Daily U.S. FINRA Reg SHO off-exchange short sale volume across FINRA Trade Reporting Facilities (TRF/ORF) by ticker symbol, including short share quantity, short-exempt quantity, total reported volume, and market codes."
+vertical: "Capital Markets & Short Interest"
+region: "US"
+cadence: "daily"
+d1_sync: false
+cron_enabled: true
+license_spdx_or_name: "FINRA Public Market Data (Non-Commercial / Attribution)"
+source_url: "https://api.finra.org/data/group/otcMarket/name/regShoDaily"
+overwrite_mechanic: "FINRA publishes daily Reg SHO short volume files after market close and posts retroactive trade-reporting corrections; append-only snapshots preserve exact publication timestamps."
+entity_join_keys:
+  - symbol
+  - trade_report_date
+
+driver: "paginated_json_api"
+http_method: "POST"
+pagination:
+  mode: "offset_limit"
+  limit_param: "limit"
+  offset_param: "offset"
+  page_size: 5000
+  max_pages: 10
+  allow_max_pages_stop: true
+http_headers:
+  Content-Type: "application/json"
+  Accept: "application/json"
+  User-Agent: "BitemporalCatalog research@bitemporal.dev"
+http_json_body:
+  compareFilters:
+    - compareType: "GTE"
+      fieldName: "tradeReportDate"
+      fieldValue: "2026-12-01"
+change_gated: false
+use_http_last_modified: false
+event_time_sources:
+  - tradeReportDate
+entity_ticker_source: "securitiesInformationProcessorSymbolIdentifier"
+resolve_sec_entities: true
+entity_id_prefix: "US_FINRA_REGSHO"
+
+natural_key_columns:
+  - trade_report_date
+  - symbol
+  - reporting_facility_code
+  - market_code
+snapshot_mode: "append_only"
+min_row_count: 1000
+
+columns:
+  - name: trade_report_date
+    arrow_type: date32
+    nullable: false
+    source: "tradeReportDate"
+  - name: symbol
+    arrow_type: string
+    nullable: false
+    source: "securitiesInformationProcessorSymbolIdentifier"
+  - name: reporting_facility_code
+    arrow_type: string
+    nullable: false
+    source: "reportingFacilityCode"
+  - name: market_code
+    arrow_type: string
+    nullable: false
+    source: "marketCode"
+  - name: short_par_quantity
+    arrow_type: float64
+    source: "shortParQuantity"
+  - name: short_exempt_par_quantity
+    arrow_type: float64
+    source: "shortExemptParQuantity"
+  - name: total_par_quantity
+    arrow_type: float64
+    source: "totalParQuantity"

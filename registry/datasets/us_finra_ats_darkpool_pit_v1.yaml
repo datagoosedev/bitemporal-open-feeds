@@ -1,0 +1,98 @@
+dataset_id: us_finra_ats_darkpool_pit_v1
+version: "1.0.0"
+title: "US FINRA ATS & Off-Exchange Dark Pool Weekly Summary"
+short_label: "FINRA ATS Dark Pool Volume"
+description: "Weekly U.S. FINRA Alternative Trading System (ATS) and OTC off-exchange dark pool share volume, notional dollar volume, and trade counts by market participant and tier with exact initial publication and update dates."
+vertical: "Capital Markets & Short Interest"
+region: "US"
+cadence: "weekly"
+d1_sync: false
+cron_enabled: true
+license_spdx_or_name: "FINRA Public Market Data (Non-Commercial / Attribution)"
+source_url: "https://api.finra.org/data/group/otcMarket/name/weeklySummary"
+overwrite_mechanic: "FINRA publishes ATS and OTC dark pool weekly summaries on a statutory lag (2-4 weeks) and revises prior weeks in place; preserving initialPublishedDate, lastUpdateDate, and known_time_utc eliminates publication-lag leakage."
+entity_join_keys:
+  - market_participant_name
+  - issue_symbol
+  - week_start_date
+
+driver: "paginated_json_api"
+http_method: "POST"
+pagination:
+  mode: "offset_limit"
+  limit_param: "limit"
+  offset_param: "offset"
+  page_size: 5000
+  max_pages: 10
+  allow_max_pages_stop: true
+http_headers:
+  Content-Type: "application/json"
+  Accept: "application/json"
+  User-Agent: "BitemporalCatalog research@bitemporal.dev"
+http_json_body:
+  compareFilters:
+    - compareType: "GTE"
+      fieldName: "lastUpdateDate"
+      fieldValue: "2026-11-01"
+change_gated: false
+use_http_last_modified: false
+event_time_sources:
+  - weekStartDate
+  - lastReportedDate
+entity_name_source: "marketParticipantName"
+entity_id_prefix: "US_FINRA_ATS"
+
+natural_key_columns:
+  - week_start_date
+  - summary_type_code
+  - tier_identifier
+  - firm_crd_number
+  - issue_symbol
+snapshot_mode: "append_only"
+min_row_count: 1000
+
+columns:
+  - name: week_start_date
+    arrow_type: date32
+    nullable: false
+    source: "weekStartDate"
+  - name: summary_type_code
+    arrow_type: string
+    nullable: false
+    source: "summaryTypeCode"
+  - name: tier_identifier
+    arrow_type: string
+    nullable: false
+    source: "tierIdentifier"
+  - name: firm_crd_number
+    arrow_type: string
+    nullable: false
+    source: "firmCRDNumber"
+  - name: issue_symbol
+    arrow_type: string
+    nullable: false
+    source: "issueSymbolIdentifier"
+  - name: market_participant_name
+    arrow_type: string
+    source: "marketParticipantName"
+  - name: issue_name
+    arrow_type: string
+    source: "issueName"
+  - name: tier_description
+    arrow_type: string
+    source: "tierDescription"
+  - name: total_weekly_share_quantity
+    arrow_type: float64
+    source: "totalWeeklyShareQuantity"
+  - name: total_weekly_trade_count
+    arrow_type: int64
+    source: "totalWeeklyTradeCount"
+  - name: total_notional_sum
+    arrow_type: float64
+    source: "totalNotionalSum"
+  - name: initial_published_date
+    arrow_type: date32
+    source: "initialPublishedDate"
+  - name: last_update_date
+    arrow_type: date32
+    source: "lastUpdateDate"

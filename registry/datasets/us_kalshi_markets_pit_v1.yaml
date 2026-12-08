@@ -1,0 +1,82 @@
+dataset_id: us_kalshi_markets_pit_v1
+version: "1.0.0"
+title: "Kalshi CFTC-Regulated Prediction Market Odds & Open Interest"
+short_label: "Kalshi Prediction Markets"
+description: "Point-in-time snapshots of active Kalshi CFTC-regulated event contracts (excluding multi-leg sports parlays) with yes bid/ask dollars, last trade price, 24h and total contract volume, open interest, and expiration timestamps."
+vertical: "Capital Markets & Short Interest"
+region: "US"
+cadence: "hourly"
+d1_sync: true
+cron_enabled: true
+license_spdx_or_name: "Public API (Kalshi Exchange Trade API v2)"
+source_url: "https://api.elections.kalshi.com/trade-api/v2/markets?status=open&mve_filter=exclude"
+overwrite_mechanic: "Kalshi public market endpoints serve live contract quotes and open interest in place; append-only snapshots preserve exact pre-settlement probability curves."
+entity_join_keys:
+  - ticker
+  - event_ticker
+
+driver: "paginated_json_api"
+records_path: "markets"
+pagination:
+  mode: "cursor"
+  limit_param: "limit"
+  cursor_param: "cursor"
+  next_cursor_path: "cursor"
+  page_size: 1000
+  max_pages: 5
+  allow_max_pages_stop: true
+http_headers:
+  User-Agent: "BitemporalCatalog research@bitemporal.dev"
+  Accept: "application/json"
+change_gated: false
+use_http_last_modified: false
+event_time_sources:
+  - updated_time
+  - close_time
+entity_name_source: "event_ticker"
+entity_id_prefix: "KALSHI"
+row_filter_expr: "volume_fp != '0.00' or open_interest_fp != '0.00'"
+
+natural_key_columns:
+  - ticker
+snapshot_mode: "append_only"
+min_row_count: 50
+
+columns:
+  - name: ticker
+    arrow_type: string
+    nullable: false
+    source: "ticker"
+  - name: event_ticker
+    arrow_type: string
+    source: "event_ticker"
+  - name: title
+    arrow_type: string
+    source: "title"
+  - name: status
+    arrow_type: string
+    source: "status"
+  - name: yes_bid_dollars
+    arrow_type: float64
+    source: "yes_bid_dollars"
+  - name: yes_ask_dollars
+    arrow_type: float64
+    source: "yes_ask_dollars"
+  - name: last_price_dollars
+    arrow_type: float64
+    source: "last_price_dollars"
+  - name: volume_24h
+    arrow_type: float64
+    source: "volume_24h_fp"
+  - name: volume_total
+    arrow_type: float64
+    source: "volume_fp"
+  - name: open_interest
+    arrow_type: float64
+    source: "open_interest_fp"
+  - name: close_time_utc
+    arrow_type: timestamp_utc_ms
+    source: "close_time"
+  - name: updated_time_utc
+    arrow_type: timestamp_utc_ms
+    source: "updated_time"

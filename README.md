@@ -31,7 +31,7 @@ uv run python scripts/ingest_open_feeds.py --list
 uv run python scripts/ingest_open_feeds.py --dataset us_nyfed_reference_rates_pit_v1 --out ./out
 ```
 
-## Open-Source Feed Registry (58 feeds)
+## Open-Source Feed Registry (62 feeds)
 
 | Dataset ID | Title | Vertical | Cadence |
 | --- | --- | --- | --- |
@@ -75,11 +75,15 @@ uv run python scripts/ingest_open_feeds.py --dataset us_nyfed_reference_rates_pi
 | [`us_fda_food_recalls_pit_v1`](https://bitemporal.dev/datasets/us_fda_food_recalls_pit_v1) | US FDA Food Enforcement Reports & Recalls (Full History) | Healthcare & Pharma | weekly |
 | [`us_fda_rems_programs_pit_v1`](https://bitemporal.dev/datasets/us_fda_rems_programs_pit_v1) | US FDA Risk Evaluation & Mitigation Strategies (REMS) Products | Healthcare & Pharma | daily |
 | [`us_fdic_failed_banks_pit_v1`](https://bitemporal.dev/datasets/us_fdic_failed_banks_pit_v1) | US FDIC Bank Failures & Assistance Transactions (1934 to Present) | Macro & Sovereign Finance | daily |
+| [`us_finra_ats_darkpool_pit_v1`](https://bitemporal.dev/datasets/us_finra_ats_darkpool_pit_v1) | US FINRA ATS & Off-Exchange Dark Pool Weekly Summary | Capital Markets & Short Interest | weekly |
+| [`us_finra_regsho_short_volume_pit_v1`](https://bitemporal.dev/datasets/us_finra_regsho_short_volume_pit_v1) | US FINRA Daily Reg SHO Short Sale Volume (Off-Exchange TRFs) | Capital Markets & Short Interest | daily |
 | [`us_ita_csl_entities_pit_v1`](https://bitemporal.dev/datasets/us_ita_csl_entities_pit_v1) | US ITA Consolidated Screening List (Entities, Vessels & Aircraft) | Sanctions & Export Controls | daily |
+| [`us_kalshi_markets_pit_v1`](https://bitemporal.dev/datasets/us_kalshi_markets_pit_v1) | Kalshi CFTC-Regulated Prediction Market Odds & Open Interest | Capital Markets & Short Interest | hourly |
 | [`us_miso_gi_queue_pit_v1`](https://bitemporal.dev/datasets/us_miso_gi_queue_pit_v1) | US MISO Generator Interconnection Queue | Energy & Utilities | daily |
 | [`us_nhtsa_odi_investigations_pit_v1`](https://bitemporal.dev/datasets/us_nhtsa_odi_investigations_pit_v1) | US NHTSA ODI Auto Defect Investigations (FLAT_INV) | Automotive & Mobility | daily |
 | [`us_nyfed_reference_rates_pit_v1`](https://bitemporal.dev/datasets/us_nyfed_reference_rates_pit_v1) | NY Fed Benchmark Reference Rates (SOFR, EFFR, OBFR, TGCR & BGCR) | Macro & Sovereign Finance | daily |
 | [`us_nyfed_repo_rrp_pit_v1`](https://bitemporal.dev/datasets/us_nyfed_repo_rrp_pit_v1) | NY Fed Repo & Overnight Reverse Repo (ON RRP) Operations | Macro & Sovereign Finance | daily |
+| [`us_polymarket_odds_pit_v1`](https://bitemporal.dev/datasets/us_polymarket_odds_pit_v1) | Polymarket Active Prediction Market Odds & Volume Snapshots | Capital Markets & Short Interest | hourly |
 | [`us_sec_10k_10q_filings_pit_v1`](https://bitemporal.dev/datasets/us_sec_10k_10q_filings_pit_v1) | US SEC Form 10-K & 10-Q Periodic Financial Filings | SEC Filings | hourly |
 | [`us_sec_form13f_holdings_pit_v1`](https://bitemporal.dev/datasets/us_sec_form13f_holdings_pit_v1) | US SEC Form 13F-HR Institutional Investment Manager Filings | SEC Filings | hourly |
 | [`us_sec_form144_sales_pit_v1`](https://bitemporal.dev/datasets/us_sec_form144_sales_pit_v1) | US SEC Form 144 Planned Restricted Stock Sales | SEC Filings | hourly |
