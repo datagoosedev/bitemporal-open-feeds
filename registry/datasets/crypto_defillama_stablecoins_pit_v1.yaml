@@ -1,0 +1,60 @@
+dataset_id: crypto_defillama_stablecoins_pit_v1
+version: "1.0.0"
+title: "Global Stablecoin Circulating Supply History (DeFiLlama)"
+short_label: "Stablecoin Supply (Crypto M2)"
+description: "Daily historical global stablecoin circulating supply (USD, EUR, JPY, GBP, CHF, CAD, AUD, BRL pegged) from DeFiLlama spanning 9+ years of on-chain dollar liquidity."
+vertical: "Macro & Sovereign Finance"
+region: "GLOBAL"
+cadence: "daily"
+d1_sync: true
+cron_enabled: true
+license_spdx_or_name: "Public API (DeFiLlama Open Data)"
+source_url: "https://stablecoins.llama.fi/stablecoincharts/all"
+overwrite_mechanic: "DeFiLlama retroactively updates historical stablecoin supply series when new chains or bridge mappings are indexed; append-only snapshots preserve exact observed daily liquidity."
+entity_join_keys:
+  - supply_date
+
+driver: "http_json_records"
+http_headers:
+  User-Agent: "BitemporalCatalog research@bitemporal.dev"
+  Accept: "application/json"
+change_gated: false
+use_http_last_modified: false
+event_time_sources:
+  - date
+entity_id_prefix: "DEFILLAMA_STABLE"
+
+natural_key_columns:
+  - supply_date
+snapshot_mode: "append_only"
+min_row_count: 2000
+
+columns:
+  - name: supply_date
+    arrow_type: date32
+    nullable: false
+    source: "date"
+  - name: pegged_usd
+    arrow_type: float64
+    source: "totalCirculatingUSD.peggedUSD"
+  - name: pegged_eur
+    arrow_type: float64
+    source: "totalCirculatingUSD.peggedEUR"
+  - name: pegged_jpy
+    arrow_type: float64
+    source: "totalCirculatingUSD.peggedJPY"
+  - name: pegged_gbp
+    arrow_type: float64
+    source: "totalCirculatingUSD.peggedGBP"
+  - name: pegged_chf
+    arrow_type: float64
+    source: "totalCirculatingUSD.peggedCHF"
+  - name: pegged_cad
+    arrow_type: float64
+    source: "totalCirculatingUSD.peggedCAD"
+  - name: pegged_aud
+    arrow_type: float64
+    source: "totalCirculatingUSD.peggedAUD"
+  - name: pegged_brl
+    arrow_type: float64
+    source: "totalCirculatingUSD.peggedREAL"

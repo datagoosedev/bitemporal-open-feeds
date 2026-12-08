@@ -1,0 +1,65 @@
+dataset_id: us_federal_register_rules_pit_v1
+version: "1.0.0"
+title: "US Federal Register Rules, Proposed Rules & Executive Orders"
+short_label: "US Federal Register Rules"
+description: "Daily U.S. Federal Register rules, proposed rules, regulatory notices, and presidential executive orders across SEC, FDA, EPA, FCC, Commerce, and Treasury with document numbers, publication dates, abstracts, and canonical URLs."
+vertical: "Government & Procurement"
+region: "US"
+cadence: "daily"
+d1_sync: true
+cron_enabled: true
+license_spdx_or_name: "Public Domain (17 USC 105)"
+source_url: "https://www.federalregister.gov/api/v1/documents.json?order=newest"
+overwrite_mechanic: "Federal Register publishes daily rules, corrections, and regulatory notices; append-only ingestion preserves every document number and exact publication timestamp."
+entity_join_keys:
+  - document_number
+  - doc_type
+
+driver: "paginated_json_api"
+records_path: "results"
+pagination:
+  mode: "page_number"
+  limit_param: "per_page"
+  page_param: "page"
+  page_size: 100
+  max_pages: 20
+  allow_max_pages_stop: true
+http_headers:
+  User-Agent: "BitemporalCatalog research@bitemporal.dev"
+  Accept: "application/json"
+change_gated: false
+use_http_last_modified: false
+event_time_sources:
+  - publication_date
+entity_name_source: "type"
+entity_id_prefix: "US_FEDREG"
+
+natural_key_columns:
+  - document_number
+snapshot_mode: "append_only"
+min_row_count: 500
+
+columns:
+  - name: document_number
+    arrow_type: string
+    nullable: false
+    source: "document_number"
+  - name: doc_type
+    arrow_type: string
+    source: "type"
+  - name: publication_date
+    arrow_type: date32
+    nullable: false
+    source: "publication_date"
+  - name: title
+    arrow_type: string
+    source: "title"
+  - name: citation
+    arrow_type: string
+    source: "citation"
+  - name: abstract
+    arrow_type: string
+    source: "abstract"
+  - name: html_url
+    arrow_type: string
+    source: "html_url"

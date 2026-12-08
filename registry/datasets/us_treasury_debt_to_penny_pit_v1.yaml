@@ -1,0 +1,55 @@
+dataset_id: us_treasury_debt_to_penny_pit_v1
+version: "1.0.0"
+title: "US National Debt to the Penny (Daily, 1993 to Present)"
+short_label: "US Debt to the Penny"
+description: "Daily U.S. Department of the Treasury Debt to the Penny from 1993 onward including Debt Held by the Public, Intragovernmental Holdings, and Total Public Debt Outstanding."
+vertical: "Macro & Sovereign Finance"
+region: "US"
+cadence: "daily"
+d1_sync: true
+cron_enabled: true
+license_spdx_or_name: "Public Domain (17 USC 105)"
+source_url: "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/debt_to_penny?sort=-record_date"
+overwrite_mechanic: "Treasury FiscalData updates daily debt totals in place when prior-day settlement adjustments post; append-only snapshots preserve every published debt print."
+entity_join_keys:
+  - record_date
+
+driver: "paginated_json_api"
+records_path: "data"
+pagination:
+  mode: "page_number"
+  limit_param: "page[size]"
+  page_param: "page[number]"
+  page_size: 5000
+  max_pages: 5
+change_gated: true
+use_http_last_modified: true
+event_time_sources:
+  - record_date
+entity_id_prefix: "US_TSY_DEBT"
+
+natural_key_columns:
+  - record_date
+snapshot_mode: "append_only"
+min_row_count: 5000
+
+columns:
+  - name: record_date
+    arrow_type: date32
+    nullable: false
+    source: "record_date"
+  - name: debt_held_public_amt
+    arrow_type: float64
+    source: "debt_held_public_amt"
+  - name: intragov_hold_amt
+    arrow_type: float64
+    source: "intragov_hold_amt"
+  - name: tot_pub_debt_out_amt
+    arrow_type: float64
+    source: "tot_pub_debt_out_amt"
+  - name: record_fiscal_year
+    arrow_type: int32
+    source: "record_fiscal_year"
+  - name: record_fiscal_quarter
+    arrow_type: int32
+    source: "record_fiscal_quarter"

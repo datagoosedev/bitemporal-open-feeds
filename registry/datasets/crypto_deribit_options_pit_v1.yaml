@@ -1,0 +1,86 @@
+dataset_id: crypto_deribit_options_pit_v1
+version: "1.0.0"
+title: "Deribit BTC & ETH Options Surface, Futures & Funding Rate Snapshots"
+short_label: "Deribit Options & Perps"
+description: "Point-in-time snapshots of the Deribit BTC and ETH options implied volatility surface and perpetual/dated futures contracts, capturing mark IV, mark price, bid/ask, open interest, 24h USD volume, and perpetual funding rates."
+vertical: "Capital Markets & Short Interest"
+region: "GLOBAL"
+cadence: "hourly"
+d1_sync: false
+cron_enabled: true
+license_spdx_or_name: "Public API (Deribit Public Market Data)"
+source_url: "https://www.deribit.com/api/v2/public/get_book_summary_by_currency?currency=BTC&kind=option"
+overwrite_mechanic: "Deribit public book summary endpoints serve live implied volatility and open interest in place; 4-hourly append-only snapshots preserve historical options surface and funding states."
+entity_join_keys:
+  - instrument_name
+  - base_currency
+
+driver: "http_json_records"
+records_path: "result"
+http_headers:
+  User-Agent: "BitemporalCatalog research@bitemporal.dev"
+  Accept: "application/json"
+change_gated: false
+use_http_last_modified: false
+event_time_sources:
+  - creation_timestamp
+entity_name_source: "base_currency"
+entity_id_prefix: "DERIBIT"
+
+sources:
+  - name: "btc_options"
+    url: "https://www.deribit.com/api/v2/public/get_book_summary_by_currency?currency=BTC&kind=option"
+    min_rows: 100
+  - name: "eth_options"
+    url: "https://www.deribit.com/api/v2/public/get_book_summary_by_currency?currency=ETH&kind=option"
+    min_rows: 100
+  - name: "btc_futures"
+    url: "https://www.deribit.com/api/v2/public/get_book_summary_by_currency?currency=BTC&kind=future"
+    min_rows: 5
+  - name: "eth_futures"
+    url: "https://www.deribit.com/api/v2/public/get_book_summary_by_currency?currency=ETH&kind=future"
+    min_rows: 5
+
+natural_key_columns:
+  - instrument_name
+snapshot_mode: "append_only"
+min_row_count: 500
+
+columns:
+  - name: instrument_name
+    arrow_type: string
+    nullable: false
+    source: "instrument_name"
+  - name: base_currency
+    arrow_type: string
+    source: "base_currency"
+  - name: underlying_price
+    arrow_type: float64
+    source: "underlying_price"
+  - name: mark_price
+    arrow_type: float64
+    source: "mark_price"
+  - name: mark_iv
+    arrow_type: float64
+    source: "mark_iv"
+  - name: bid_price
+    arrow_type: float64
+    source: "bid_price"
+  - name: ask_price
+    arrow_type: float64
+    source: "ask_price"
+  - name: open_interest
+    arrow_type: float64
+    source: "open_interest"
+  - name: volume
+    arrow_type: float64
+    source: "volume"
+  - name: volume_usd
+    arrow_type: float64
+    source: "volume_usd"
+  - name: funding_8h
+    arrow_type: float64
+    source: "funding_8h"
+  - name: current_funding
+    arrow_type: float64
+    source: "current_funding"

@@ -1,0 +1,66 @@
+dataset_id: crypto_defillama_protocols_pit_v1
+version: "1.0.0"
+title: "DeFi Protocol Total Value Locked (TVL) & Market Cap Snapshots (DeFiLlama)"
+short_label: "DeFiLlama Protocol TVL"
+description: "Daily point-in-time Total Value Locked (TVL), 1h/1d/7d percentage changes, category, primary chain, and market capitalization across 9,000+ DeFi and CEX protocols from DeFiLlama."
+vertical: "Capital Markets & Short Interest"
+region: "GLOBAL"
+cadence: "daily"
+d1_sync: false
+cron_enabled: true
+license_spdx_or_name: "Public API (DeFiLlama Open Data)"
+source_url: "https://api.llama.fi/protocols"
+overwrite_mechanic: "DeFiLlama protocols endpoint serves current TVL snapshots in place; daily append-only archival builds a survivorship-bias-free DeFi protocol TVL history."
+entity_join_keys:
+  - protocol_id
+  - slug
+
+driver: "http_json_records"
+http_headers:
+  User-Agent: "BitemporalCatalog research@bitemporal.dev"
+  Accept: "application/json"
+change_gated: false
+use_http_last_modified: false
+entity_name_source: "name"
+entity_id_prefix: "DEFILLAMA_PROTO"
+
+natural_key_columns:
+  - protocol_id
+snapshot_mode: "append_only"
+min_row_count: 5000
+
+columns:
+  - name: protocol_id
+    arrow_type: string
+    nullable: false
+    source: "id"
+  - name: slug
+    arrow_type: string
+    source: "slug"
+  - name: name
+    arrow_type: string
+    source: "name"
+  - name: symbol
+    arrow_type: string
+    source: "symbol"
+  - name: category
+    arrow_type: string
+    source: "category"
+  - name: chain
+    arrow_type: string
+    source: "chain"
+  - name: tvl
+    arrow_type: float64
+    source: "tvl"
+  - name: change_1h
+    arrow_type: float64
+    source: "change_1h"
+  - name: change_1d
+    arrow_type: float64
+    source: "change_1d"
+  - name: change_7d
+    arrow_type: float64
+    source: "change_7d"
+  - name: mcap
+    arrow_type: float64
+    source: "mcap"

@@ -1,0 +1,68 @@
+dataset_id: us_sec_6k_20f_foreign_pit_v1
+version: "1.0.0"
+title: "US SEC Form 6-K & 20-F Foreign Private Issuer (ADR) Filings"
+short_label: "SEC Form 6-K & 20-F (ADRs)"
+description: "Point-in-time U.S. SEC EDGAR Form 6-K current reports and Form 20-F annual reports for foreign private issuers and U.S.-listed ADRs (such as TSM, ASML, NVO, BABA, SAP, SONY) with accession numbers, filing dates, CIKs, and SIC codes."
+vertical: "SEC Filings"
+region: "GLOBAL"
+cadence: "hourly"
+d1_sync: true
+cron_enabled: true
+license_spdx_or_name: "Public Domain (17 USC 105)"
+source_url: "https://efts.sec.gov/LATEST/search-index?forms=6-K,20-F"
+overwrite_mechanic: "Foreign private issuers file Form 6-K/A and 20-F/A amendments revising prior earnings and annual reports; append-only ingestion preserves every immutable accession and observation timestamp."
+entity_join_keys:
+  - accession_number
+  - ciks
+
+driver: "paginated_json_api"
+records_path: "hits.hits"
+pagination:
+  mode: "offset_limit"
+  limit_param: "size"
+  offset_param: "from"
+  page_size: 100
+  max_pages: 25
+  allow_max_pages_stop: true
+http_headers:
+  User-Agent: "BitemporalCatalog research@bitemporal.dev"
+change_gated: false
+use_http_last_modified: false
+event_time_sources:
+  - _source.file_date
+  - _source.period_ending
+entity_name_source: "_source.display_names"
+entity_id_prefix: "US_SEC_6K20F"
+
+natural_key_columns:
+  - accession_number
+snapshot_mode: "append_only"
+min_row_count: 50
+
+columns:
+  - name: accession_number
+    arrow_type: string
+    nullable: false
+    source: "_source.adsh"
+  - name: form_type
+    arrow_type: string
+    source: "_source.form"
+  - name: file_date
+    arrow_type: date32
+    nullable: false
+    source: "_source.file_date"
+  - name: period_ending
+    arrow_type: date32
+    source: "_source.period_ending"
+  - name: ciks
+    arrow_type: string
+    source: "_source.ciks"
+  - name: display_names
+    arrow_type: string
+    source: "_source.display_names"
+  - name: sics
+    arrow_type: string
+    source: "_source.sics"
+  - name: file_num
+    arrow_type: string
+    source: "_source.file_num"
