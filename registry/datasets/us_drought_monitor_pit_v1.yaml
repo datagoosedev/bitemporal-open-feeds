@@ -1,0 +1,68 @@
+dataset_id: us_drought_monitor_pit_v1
+version: "1.0.0"
+title: "US Drought Monitor Weekly Area Severity (D0 to D4, 2000 to Present)"
+short_label: "US Drought Monitor (D0-D4)"
+description: "Weekly U.S. Drought Monitor (NDMC/USDA/NOAA) percentage area under Abnormally Dry (D0) through Exceptional Drought (D4) across CONUS and the United States from 2000 onward for agriculture, commodity, and power-grid models."
+vertical: "Energy & Utilities"
+region: "US"
+cadence: "weekly"
+d1_sync: true
+cron_enabled: true
+license_spdx_or_name: "Public Domain (NDMC / USDA / NOAA)"
+source_url: "https://usdmdataservices.unl.edu/api/USStatistics/GetDroughtSeverityStatisticsByAreaPercent?aoi=us&startdate=1/1/2000&enddate=12/31/2030&statisticsType=1"
+overwrite_mechanic: "USDM publishes weekly Thursday drought maps and periodically updates historical statistics; append-only snapshots preserve every published severity percentage."
+entity_join_keys:
+  - area_of_interest
+  - map_date
+
+driver: "http_json_records"
+http_headers:
+  Accept: "application/json"
+  User-Agent: "BitemporalCatalog research@bitemporal.dev"
+change_gated: true
+use_http_last_modified: true
+event_time_sources:
+  - mapDate
+  - validStart
+entity_name_source: "areaOfInterest"
+entity_id_prefix: "US_USDM"
+
+natural_key_columns:
+  - area_of_interest
+  - map_date
+snapshot_mode: "append_only"
+min_row_count: 1000
+
+columns:
+  - name: area_of_interest
+    arrow_type: string
+    nullable: false
+    source: "areaOfInterest"
+  - name: map_date
+    arrow_type: date32
+    nullable: false
+    source: "mapDate"
+  - name: valid_start
+    arrow_type: date32
+    source: "validStart"
+  - name: valid_end
+    arrow_type: date32
+    source: "validEnd"
+  - name: pct_none
+    arrow_type: float64
+    source: "none"
+  - name: pct_d0
+    arrow_type: float64
+    source: "d0"
+  - name: pct_d1
+    arrow_type: float64
+    source: "d1"
+  - name: pct_d2
+    arrow_type: float64
+    source: "d2"
+  - name: pct_d3
+    arrow_type: float64
+    source: "d3"
+  - name: pct_d4
+    arrow_type: float64
+    source: "d4"

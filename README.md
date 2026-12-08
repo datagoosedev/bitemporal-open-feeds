@@ -31,10 +31,11 @@ uv run python scripts/ingest_open_feeds.py --list
 uv run python scripts/ingest_open_feeds.py --dataset us_nyfed_reference_rates_pit_v1 --out ./out
 ```
 
-## Open-Source Feed Registry (72 feeds)
+## Open-Source Feed Registry (77 feeds)
 
 | Dataset ID | Title | Vertical | Cadence |
 | --- | --- | --- | --- |
+| [`ai_huggingface_models_pit_v1`](https://bitemporal.dev/datasets/ai_huggingface_models_pit_v1) | Hugging Face Top 500 AI Models Download & Adoption Velocity | AI & Cloud Compute | daily |
 | [`ai_provider_status_degradation_pit_v1`](https://bitemporal.dev/datasets/ai_provider_status_degradation_pit_v1) | Frontier AI & Inference Provider Component Status & Degradation Log | AI & Cloud Compute | hourly |
 | [`at_basg_drug_shortages_pit_v1`](https://bitemporal.dev/datasets/at_basg_drug_shortages_pit_v1) | Austria BASG Medicine Shortages & Parallel Export Bans | Healthcare & Pharma | daily |
 | [`be_elia_unit_outages_pit_v1`](https://bitemporal.dev/datasets/be_elia_unit_outages_pit_v1) | Belgium Elia Power Generation & BESS Unit Unavailabilities (ods202) | Energy & Utilities | daily |
@@ -52,6 +53,8 @@ uv run python scripts/ingest_open_feeds.py --dataset us_nyfed_reference_rates_pi
 | [`eu_ecb_fx_rates_pit_v1`](https://bitemporal.dev/datasets/eu_ecb_fx_rates_pit_v1) | ECB Historical Euro Foreign Exchange Reference Rates (1999 to Present) | Macro & Sovereign Finance | daily |
 | [`eu_ema_shortages_referrals_pit_v1`](https://bitemporal.dev/datasets/eu_ema_shortages_referrals_pit_v1) | EMA Drug Shortages, Referrals & Post-Authorisation | Healthcare & Pharma | daily |
 | [`fr_amf_short_positions_pit_v1`](https://bitemporal.dev/datasets/fr_amf_short_positions_pit_v1) | France AMF Public Net Short Positions | Capital Markets | daily |
+| [`global_noaa_geomagnetic_kp_pit_v1`](https://bitemporal.dev/datasets/global_noaa_geomagnetic_kp_pit_v1) | NOAA SWPC Planetary Geomagnetic Storm Index (Kp & A-Index) | Energy & Utilities | daily |
+| [`global_usgs_earthquakes_pit_v1`](https://bitemporal.dev/datasets/global_usgs_earthquakes_pit_v1) | USGS Global M4.5+ Seismic & Catastrophe Events (30-Day Rolling) | Energy & Utilities | daily |
 | [`it_aifa_drug_shortages_pit_v1`](https://bitemporal.dev/datasets/it_aifa_drug_shortages_pit_v1) | Italy AIFA Temporarily Deficient Medicines Register (Farmaci Carenti) | Healthcare & Pharma | daily |
 | [`nasdaq_listing_deficiencies_pit_v1`](https://bitemporal.dev/datasets/nasdaq_listing_deficiencies_pit_v1) | NASDAQ Listed Deficiency & Financial Status Alerts (D/E/Q/G/H/J/K) | Capital Markets & Short Interest | daily |
 | [`no_finanstilsynet_ssr_pit_v1`](https://bitemporal.dev/datasets/no_finanstilsynet_ssr_pit_v1) | Norway Finanstilsynet Short Sale Register (SSR) | Capital Markets | daily |
@@ -70,6 +73,7 @@ uv run python scripts/ingest_open_feeds.py --dataset us_nyfed_reference_rates_pi
 | [`us_cisa_kev_exploited_vulns_pit_v1`](https://bitemporal.dev/datasets/us_cisa_kev_exploited_vulns_pit_v1) | US CISA Known Exploited Vulnerabilities Catalog | Cybersecurity & Threats | daily |
 | [`us_cpsc_product_recalls_pit_v1`](https://bitemporal.dev/datasets/us_cpsc_product_recalls_pit_v1) | US CPSC Consumer Product Safety Recalls (Full History) | Consumer & Retail Safety | daily |
 | [`us_dol_msha_mines_pit_v1`](https://bitemporal.dev/datasets/us_dol_msha_mines_pit_v1) | US DOL MSHA Active & Historical Mines Registry | Mining & Industrials | weekly |
+| [`us_drought_monitor_pit_v1`](https://bitemporal.dev/datasets/us_drought_monitor_pit_v1) | US Drought Monitor Weekly Area Severity (D0 to D4, 2000 to Present) | Energy & Utilities | weekly |
 | [`us_equity_trading_halts_pit_v1`](https://bitemporal.dev/datasets/us_equity_trading_halts_pit_v1) | US Equity Intraday Trading Halts & Resumptions (NASDAQ Trader RSS) | Capital Markets & Short Interest | hourly |
 | [`us_fda_device_recalls_pit_v1`](https://bitemporal.dev/datasets/us_fda_device_recalls_pit_v1) | US FDA Medical Device Enforcement Reports & Recalls (2025+) | Healthcare & Pharma | weekly |
 | [`us_fda_drug_approvals_pit_v1`](https://bitemporal.dev/datasets/us_fda_drug_approvals_pit_v1) | US FDA Drugs@FDA Drug Approvals & Regulatory Submissions | Healthcare & Pharma | weekly |
@@ -86,6 +90,7 @@ uv run python scripts/ingest_open_feeds.py --dataset us_nyfed_reference_rates_pi
 | [`us_ita_csl_entities_pit_v1`](https://bitemporal.dev/datasets/us_ita_csl_entities_pit_v1) | US ITA Consolidated Screening List (Entities, Vessels & Aircraft) | Sanctions & Export Controls | daily |
 | [`us_kalshi_markets_pit_v1`](https://bitemporal.dev/datasets/us_kalshi_markets_pit_v1) | Kalshi CFTC-Regulated Prediction Market Odds & Open Interest | Capital Markets & Short Interest | hourly |
 | [`us_miso_gi_queue_pit_v1`](https://bitemporal.dev/datasets/us_miso_gi_queue_pit_v1) | US MISO Generator Interconnection Queue | Energy & Utilities | daily |
+| [`us_nasa_firms_modis_thermal_pit_v1`](https://bitemporal.dev/datasets/us_nasa_firms_modis_thermal_pit_v1) | NASA FIRMS MODIS Satellite Active Fire & Thermal Anomalies (USA 7-Day) | Energy & Utilities | daily |
 | [`us_nhtsa_odi_investigations_pit_v1`](https://bitemporal.dev/datasets/us_nhtsa_odi_investigations_pit_v1) | US NHTSA ODI Auto Defect Investigations (FLAT_INV) | Automotive & Mobility | daily |
 | [`us_nyfed_reference_rates_pit_v1`](https://bitemporal.dev/datasets/us_nyfed_reference_rates_pit_v1) | NY Fed Benchmark Reference Rates (SOFR, EFFR, OBFR, TGCR & BGCR) | Macro & Sovereign Finance | daily |
 | [`us_nyfed_repo_rrp_pit_v1`](https://bitemporal.dev/datasets/us_nyfed_repo_rrp_pit_v1) | NY Fed Repo & Overnight Reverse Repo (ON RRP) Operations | Macro & Sovereign Finance | daily |

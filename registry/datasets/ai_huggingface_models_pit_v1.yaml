@@ -1,0 +1,56 @@
+dataset_id: ai_huggingface_models_pit_v1
+version: "1.0.0"
+title: "Hugging Face Top 500 AI Models Download & Adoption Velocity"
+short_label: "Hugging Face AI Adoption"
+description: "Daily point-in-time snapshots of the top 500 open-weight AI models on Hugging Face ranked by 30-day downloads, tracking model ID, pipeline tag, library framework, download counts, and likes for AI ecosystem adoption research."
+vertical: "AI & Cloud Compute"
+region: "GLOBAL"
+cadence: "daily"
+d1_sync: true
+cron_enabled: true
+license_spdx_or_name: "Public API (Hugging Face Hub API)"
+source_url: "https://huggingface.co/api/models?sort=downloads&direction=-1&limit=500"
+overwrite_mechanic: "Hugging Face Hub API serves rolling 30-day download counters in place; daily append-only snapshots build a historical open-weight AI model adoption time series."
+entity_join_keys:
+  - model_id
+  - library_name
+
+driver: "http_json_records"
+http_headers:
+  Accept: "application/json"
+  User-Agent: "BitemporalCatalog research@bitemporal.dev"
+change_gated: false
+use_http_last_modified: false
+event_time_sources:
+  - createdAt
+entity_name_source: "id"
+entity_id_prefix: "HF_MODEL"
+
+natural_key_columns:
+  - model_id
+snapshot_mode: "append_only"
+min_row_count: 250
+
+columns:
+  - name: model_id
+    arrow_type: string
+    nullable: false
+    source: "id"
+  - name: downloads_30d
+    arrow_type: int64
+    source: "downloads"
+  - name: likes
+    arrow_type: int64
+    source: "likes"
+  - name: pipeline_tag
+    arrow_type: string
+    source: "pipeline_tag"
+  - name: library_name
+    arrow_type: string
+    source: "library_name"
+  - name: trending_score
+    arrow_type: float64
+    source: "trendingScore"
+  - name: created_at_utc
+    arrow_type: timestamp_utc_ms
+    source: "createdAt"

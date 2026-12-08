@@ -1,0 +1,66 @@
+dataset_id: global_usgs_earthquakes_pit_v1
+version: "1.0.0"
+title: "USGS Global M4.5+ Seismic & Catastrophe Events (30-Day Rolling)"
+short_label: "USGS Global Earthquakes"
+description: "Daily point-in-time U.S. Geological Survey (USGS) global M4.5+ earthquake catalog with event IDs, magnitude, place, tsunami flags, PAGER alert levels, MMI shaking intensity, and update timestamps for catastrophe-bond and reinsurance modeling."
+vertical: "Energy & Utilities"
+region: "GLOBAL"
+cadence: "daily"
+d1_sync: true
+cron_enabled: true
+license_spdx_or_name: "Public Domain (17 USC 105 - US Geological Survey)"
+source_url: "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_month.geojson"
+overwrite_mechanic: "USGS revises earthquake magnitudes, hypocenter coordinates, and PAGER economic alert levels in place as seismic networks refine solutions; append-only snapshots preserve every revision."
+entity_join_keys:
+  - event_id
+  - place
+
+driver: "http_json_records"
+records_path: "features"
+http_headers:
+  Accept: "application/json"
+  User-Agent: "BitemporalCatalog research@bitemporal.dev"
+change_gated: false
+use_http_last_modified: true
+event_time_sources:
+  - properties.time
+entity_name_source: "properties.place"
+entity_id_prefix: "USGS_EQ"
+
+natural_key_columns:
+  - event_id
+snapshot_mode: "append_only"
+min_row_count: 100
+
+columns:
+  - name: event_id
+    arrow_type: string
+    nullable: false
+    source: "id"
+  - name: magnitude
+    arrow_type: float64
+    source: "properties.mag"
+  - name: mag_type
+    arrow_type: string
+    source: "properties.magType"
+  - name: place
+    arrow_type: string
+    source: "properties.place"
+  - name: event_time_utc
+    arrow_type: timestamp_utc_ms
+    source: "properties.time"
+  - name: updated_time_utc
+    arrow_type: timestamp_utc_ms
+    source: "properties.updated"
+  - name: tsunami
+    arrow_type: int32
+    source: "properties.tsunami"
+  - name: alert_level
+    arrow_type: string
+    source: "properties.alert"
+  - name: significance
+    arrow_type: int32
+    source: "properties.sig"
+  - name: status
+    arrow_type: string
+    source: "properties.status"

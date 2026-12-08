@@ -1,0 +1,45 @@
+dataset_id: global_noaa_geomagnetic_kp_pit_v1
+version: "1.0.0"
+title: "NOAA SWPC Planetary Geomagnetic Storm Index (Kp & A-Index)"
+short_label: "NOAA Geomagnetic Kp Index"
+description: "Daily NOAA Space Weather Prediction Center (SWPC) 3-hourly planetary geomagnetic storm Kp index, running A-index, and magnetometer station counts for satellite operations, telecom, and power-grid geomagnetic disturbance modeling."
+vertical: "Energy & Utilities"
+region: "GLOBAL"
+cadence: "daily"
+d1_sync: true
+cron_enabled: true
+license_spdx_or_name: "Public Domain (17 USC 105 - NOAA SWPC)"
+source_url: "https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json"
+overwrite_mechanic: "NOAA SWPC publishes rolling 7-day 3-hourly planetary Kp observations and revises preliminary values as global magnetometer stations report; append-only snapshots preserve every reading."
+entity_join_keys:
+  - time_tag
+
+driver: "http_json_records"
+http_headers:
+  Accept: "application/json"
+  User-Agent: "BitemporalCatalog research@bitemporal.dev"
+change_gated: false
+use_http_last_modified: true
+event_time_sources:
+  - time_tag
+entity_id_prefix: "NOAA_KP"
+
+natural_key_columns:
+  - time_tag
+snapshot_mode: "append_only"
+min_row_count: 20
+
+columns:
+  - name: time_tag
+    arrow_type: string
+    nullable: false
+    source: "time_tag"
+  - name: kp_index
+    arrow_type: float64
+    source: "Kp"
+  - name: a_running
+    arrow_type: float64
+    source: "a_running"
+  - name: station_count
+    arrow_type: int32
+    source: "station_count"

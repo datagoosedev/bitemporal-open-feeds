@@ -1,0 +1,70 @@
+dataset_id: us_nasa_firms_modis_thermal_pit_v1
+version: "1.0.0"
+title: "NASA FIRMS MODIS Satellite Active Fire & Thermal Anomalies (USA 7-Day)"
+short_label: "NASA Satellite Thermal/Fire"
+description: "Daily NASA FIRMS MODIS Collection 6.1 near-real-time satellite thermal anomaly and active fire detections across the contiguous United States and Hawaii with latitude, longitude, brightness temperature, Fire Radiative Power (FRP), and confidence."
+vertical: "Energy & Utilities"
+region: "US"
+cadence: "daily"
+d1_sync: false
+cron_enabled: true
+license_spdx_or_name: "Public Domain (NASA EOSDIS / 17 USC 105)"
+source_url: "https://firms.modaps.eosdis.nasa.gov/data/active_fire/modis-c6.1/csv/MODIS_C6_1_USA_contiguous_and_Hawaii_7d.csv"
+overwrite_mechanic: "NASA FIRMS overwrites the rolling 7-day NRT satellite CSV continuously; daily append-only archival builds a permanent historical wildfire and industrial thermal anomaly archive."
+entity_join_keys:
+  - acq_date
+  - satellite
+
+driver: "http_csv"
+change_gated: false
+use_http_last_modified: true
+event_time_sources:
+  - acq_date
+entity_name_source: "satellite"
+entity_id_prefix: "NASA_FIRMS"
+
+natural_key_columns:
+  - acq_date
+  - acq_time
+  - latitude
+  - longitude
+  - satellite
+snapshot_mode: "append_only"
+min_row_count: 50
+
+columns:
+  - name: acq_date
+    arrow_type: date32
+    nullable: false
+    source: "acq_date"
+  - name: acq_time
+    arrow_type: string
+    nullable: false
+    source: "acq_time"
+  - name: latitude
+    arrow_type: float64
+    nullable: false
+    source: "latitude"
+  - name: longitude
+    arrow_type: float64
+    nullable: false
+    source: "longitude"
+  - name: satellite
+    arrow_type: string
+    nullable: false
+    source: "satellite"
+  - name: brightness
+    arrow_type: float64
+    source: "brightness"
+  - name: bright_t31
+    arrow_type: float64
+    source: "bright_t31"
+  - name: frp
+    arrow_type: float64
+    source: "frp"
+  - name: confidence
+    arrow_type: float64
+    source: "confidence"
+  - name: daynight
+    arrow_type: string
+    source: "daynight"
